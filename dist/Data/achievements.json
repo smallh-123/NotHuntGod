@@ -1,0 +1,538 @@
+[
+  {
+    "id": 964,
+    "name": "密林狩猎新星",
+    "description": "成功讨伐在黑衣森林出现的4种B级恶名精英。",
+    "points": 5,
+    "order": 1,
+    "type": 5
+  },
+  {
+    "id": 965,
+    "name": "黄沙狩猎新星",
+    "description": "成功讨伐在萨纳兰出现的5种B级恶名精英。",
+    "points": 5,
+    "order": 2,
+    "type": 5
+  },
+  {
+    "id": 966,
+    "name": "碧海狩猎新星",
+    "description": "成功讨伐在拉诺西亚出现的6种B级恶名精英。",
+    "points": 5,
+    "order": 3,
+    "type": 5
+  },
+  {
+    "id": 967,
+    "name": "雪山狩猎新星",
+    "description": "成功讨伐在库尔札斯中央高地和摩杜纳出现的2种B级恶名精英。",
+    "points": 5,
+    "order": 4,
+    "type": 5
+  },
+  {
+    "id": 968,
+    "name": "令人期待的狩猎新星",
+    "description": "完成“密林狩猎新星”、“黄沙狩猎新星”、“碧海狩猎新星”、“雪山狩猎新星”4种成就。",
+    "points": 10,
+    "order": 5,
+    "type": 2
+  },
+  {
+    "id": 969,
+    "name": "密林狩猎行家",
+    "description": "成功讨伐在黑衣森林出现的4种A级恶名精英。",
+    "points": 5,
+    "order": 6,
+    "type": 5
+  },
+  {
+    "id": 970,
+    "name": "黄沙狩猎行家",
+    "description": "成功讨伐在萨纳兰出现的5种A级恶名精英。",
+    "points": 5,
+    "order": 7,
+    "type": 5
+  },
+  {
+    "id": 971,
+    "name": "碧海狩猎行家",
+    "description": "成功讨伐在拉诺西亚出现的6种A级恶名精英。",
+    "points": 5,
+    "order": 8,
+    "type": 5
+  },
+  {
+    "id": 972,
+    "name": "雪山狩猎行家",
+    "description": "成功讨伐在库尔札斯中央高地和摩杜纳出现的2种A级恶名精英。",
+    "points": 5,
+    "order": 9,
+    "type": 5
+  },
+  {
+    "id": 973,
+    "name": "技巧熟练的狩猎行家",
+    "description": "完成“密林狩猎行家”、“黄沙狩猎行家”、“碧海狩猎行家”、“雪山狩猎行家”4种成就。",
+    "points": 10,
+    "order": 10,
+    "type": 2
+  },
+  {
+    "id": 974,
+    "name": "密林狩猎大师",
+    "description": "成功讨伐在黑衣森林出现的4种S级恶名精英。",
+    "points": 5,
+    "order": 11,
+    "type": 5
+  },
+  {
+    "id": 975,
+    "name": "黄沙狩猎大师",
+    "description": "成功讨伐在萨纳兰出现的5种S级恶名精英。",
+    "points": 5,
+    "order": 12,
+    "type": 5
+  },
+  {
+    "id": 976,
+    "name": "碧海狩猎大师",
+    "description": "成功讨伐在拉诺西亚出现的6种S级恶名精英。",
+    "points": 5,
+    "order": 13,
+    "type": 5
+  },
+  {
+    "id": 977,
+    "name": "雪山狩猎大师",
+    "description": "成功讨伐在库尔札斯中央高地和摩杜纳出现的2种S级恶名精英。",
+    "points": 5,
+    "order": 14,
+    "type": 5
+  },
+  {
+    "id": 978,
+    "name": "声名远播的狩猎大师",
+    "description": "完成“密林狩猎大师”、“黄沙狩猎大师”、“碧海狩猎大师”、“雪山狩猎大师”4种成就。",
+    "points": 10,
+    "order": 15,
+    "type": 2
+  },
+  {
+    "id": 1259,
+    "name": "龙堡狩猎新星",
+    "description": "成功讨伐在龙堡出现的6种B级恶名精英。",
+    "points": 5,
+    "order": 16,
+    "type": 5
+  },
+  {
+    "id": 1260,
+    "name": "冰云狩猎新星",
+    "description": "成功讨伐在库尔札斯西部高地和阿巴拉提亚出现的6种B级恶名精英。",
+    "points": 5,
+    "order": 17,
+    "type": 5
+  },
+  {
+    "id": 1261,
+    "name": "龙堡狩猎行家",
+    "description": "成功讨伐在龙堡出现的6种A级恶名精英。",
+    "points": 5,
+    "order": 18,
+    "type": 5
+  },
+  {
+    "id": 1262,
+    "name": "冰云狩猎行家",
+    "description": "成功讨伐在库尔札斯西部高地和阿巴拉提亚出现的6种A级恶名精英。",
+    "points": 5,
+    "order": 19,
+    "type": 5
+  },
+  {
+    "id": 1263,
+    "name": "龙堡狩猎大师",
+    "description": "成功讨伐在龙堡出现的3种S级恶名精英。",
+    "points": 5,
+    "order": 20,
+    "type": 5
+  },
+  {
+    "id": 1264,
+    "name": "冰云狩猎大师",
+    "description": "成功讨伐在库尔札斯西部高地和阿巴拉提亚出现的3种S级恶名精英。",
+    "points": 5,
+    "order": 21,
+    "type": 5
+  },
+  {
+    "id": 1910,
+    "name": "红莲狩猎新星",
+    "description": "成功讨伐在基拉巴尼亚出现的6种B级恶名精英。",
+    "points": 5,
+    "order": 22,
+    "type": 5
+  },
+  {
+    "id": 1913,
+    "name": "东方狩猎新星",
+    "description": "成功讨伐在红玉海、延夏、太阳神草原出现的6种B级恶名精英。",
+    "points": 5,
+    "order": 23,
+    "type": 5
+  },
+  {
+    "id": 1911,
+    "name": "红莲狩猎行家",
+    "description": "成功讨伐在基拉巴尼亚出现的6种A级恶名精英。",
+    "points": 5,
+    "order": 24,
+    "type": 5
+  },
+  {
+    "id": 1914,
+    "name": "东方狩猎行家",
+    "description": "成功讨伐在红玉海、延夏、太阳神草原出现的6种A级恶名精英。",
+    "points": 5,
+    "order": 25,
+    "type": 5
+  },
+  {
+    "id": 1912,
+    "name": "红莲狩猎大师",
+    "description": "成功讨伐在基拉巴尼亚出现的3种S级恶名精英。",
+    "points": 5,
+    "order": 26,
+    "type": 5
+  },
+  {
+    "id": 1915,
+    "name": "东方狩猎大师",
+    "description": "成功讨伐在红玉海、延夏、太阳神草原出现的3种S级恶名精英。",
+    "points": 5,
+    "order": 27,
+    "type": 5
+  },
+  {
+    "id": 979,
+    "name": "B级精英杀手1",
+    "description": "成功讨伐10只B级恶名精英。",
+    "points": 5,
+    "order": 100,
+    "type": 1
+  },
+  {
+    "id": 980,
+    "name": "B级精英杀手2",
+    "description": "成功讨伐50只B级恶名精英。",
+    "points": 5,
+    "order": 101,
+    "type": 1
+  },
+  {
+    "id": 981,
+    "name": "B级精英杀手3",
+    "description": "成功讨伐300只B级恶名精英。",
+    "points": 5,
+    "order": 102,
+    "type": 1
+  },
+  {
+    "id": 982,
+    "name": "英名远播的B级精英杀手",
+    "description": "成功讨伐1000只B级恶名精英。",
+    "points": 10,
+    "order": 103,
+    "type": 1
+  },
+  {
+    "id": 983,
+    "name": "A级精英杀手1",
+    "description": "成功讨伐5只A级恶名精英。",
+    "points": 5,
+    "order": 120,
+    "type": 1
+  },
+  {
+    "id": 984,
+    "name": "A级精英杀手2",
+    "description": "成功讨伐30只A级恶名精英。",
+    "points": 5,
+    "order": 121,
+    "type": 1
+  },
+  {
+    "id": 985,
+    "name": "A级精英杀手3",
+    "description": "成功讨伐200只A级恶名精英。",
+    "points": 5,
+    "order": 122,
+    "type": 1
+  },
+  {
+    "id": 986,
+    "name": "英名远播的A级精英杀手",
+    "description": "成功讨伐500只A级恶名精英。",
+    "points": 10,
+    "order": 123,
+    "type": 1
+  },
+  {
+    "id": 1916,
+    "name": "A级精英杀手4",
+    "description": "成功讨伐1500只A级恶名精英。",
+    "points": 10,
+    "order": 124,
+    "type": 1
+  },
+  {
+    "id": 1917,
+    "name": "A级精英杀手5",
+    "description": "成功讨伐3000只A级恶名精英。",
+    "points": 10,
+    "order": 125,
+    "type": 1
+  },
+  {
+    "id": 1918,
+    "name": "A级精英杀手6",
+    "description": "成功讨伐10000只A级恶名精英。",
+    "points": 10,
+    "order": 126,
+    "type": 1
+  },
+  {
+    "id": 2350,
+    "name": "暗影A级精英杀手1",
+    "description": "成功讨伐在诺弗兰特出现的100只A级恶名精英。",
+    "points": 10,
+    "order": 127,
+    "type": 1
+  },
+  {
+    "id": 2351,
+    "name": "暗影A级精英杀手2",
+    "description": "成功讨伐在诺弗兰特出现的500只A级恶名精英。",
+    "points": 10,
+    "order": 128,
+    "type": 1
+  },
+  {
+    "id": 2352,
+    "name": "暗影A级精英杀手3",
+    "description": "成功讨伐在诺弗兰特出现的2000只A级恶名精英。",
+    "points": 10,
+    "order": 129,
+    "type": 1
+  },
+  {
+    "id": 2994,
+    "name": "晓月A级精英杀手1",
+    "description": "成功讨伐在晓月之终途出现的100只A级恶名精英。",
+    "points": 10,
+    "order": 130,
+    "type": 1
+  },
+  {
+    "id": 2995,
+    "name": "晓月A级精英杀手2",
+    "description": "成功讨伐在晓月之终途出现的500只A级恶名精英。",
+    "points": 10,
+    "order": 131,
+    "type": 1
+  },
+  {
+    "id": 2996,
+    "name": "晓月A级精英杀手3",
+    "description": "成功讨伐在晓月之终途出现的2000只A级恶名精英。",
+    "points": 10,
+    "order": 132,
+    "type": 1
+  },
+  {
+    "id": 3531,
+    "name": "金曦A级精英杀手1",
+    "description": "成功讨伐在金曦之遗辉出现的100只A级恶名精英。",
+    "points": 10,
+    "order": 133,
+    "type": 1
+  },
+  {
+    "id": 3532,
+    "name": "金曦A级精英杀手2",
+    "description": "成功讨伐在金曦之遗辉出现的500只A级恶名精英。",
+    "points": 10,
+    "order": 134,
+    "type": 1
+  },
+  {
+    "id": 3533,
+    "name": "金曦A级精英杀手3",
+    "description": "成功讨伐在金曦之遗辉出现的2000只A级恶名精英。",
+    "points": 10,
+    "order": 135,
+    "type": 1
+  },
+  {
+    "id": 987,
+    "name": "S级精英杀手1",
+    "description": "成功讨伐3只S级恶名精英。",
+    "points": 5,
+    "order": 140,
+    "type": 1
+  },
+  {
+    "id": 988,
+    "name": "S级精英杀手2",
+    "description": "成功讨伐20只S级恶名精英。",
+    "points": 5,
+    "order": 141,
+    "type": 1
+  },
+  {
+    "id": 989,
+    "name": "S级精英杀手3",
+    "description": "成功讨伐200只S级恶名精英。",
+    "points": 5,
+    "order": 142,
+    "type": 1
+  },
+  {
+    "id": 990,
+    "name": "英名远播的S级精英杀手",
+    "description": "成功讨伐500只S级恶名精英。",
+    "points": 10,
+    "order": 143,
+    "type": 1
+  },
+  {
+    "id": 1919,
+    "name": "S级精英杀手4",
+    "description": "成功讨伐1000只S级恶名精英。",
+    "points": 10,
+    "order": 144,
+    "type": 1
+  },
+  {
+    "id": 1920,
+    "name": "S级精英杀手5",
+    "description": "成功讨伐2000只S级恶名精英。",
+    "points": 10,
+    "order": 145,
+    "type": 1
+  },
+  {
+    "id": 1921,
+    "name": "S级精英杀手6",
+    "description": "成功讨伐5000只S级恶名精英。",
+    "points": 10,
+    "order": 146,
+    "type": 1
+  },
+  {
+    "id": 1922,
+    "name": "怪物猎人传奇",
+    "description": "达成“A级精英杀手5”和“S级精英杀手5”两个成就。",
+    "points": 10,
+    "order": 147,
+    "type": 2
+  },
+  {
+    "id": 2353,
+    "name": "暗影S级精英杀手1",
+    "description": "成功讨伐在诺弗兰特出现的30只S级或更高级恶名精英。",
+    "points": 10,
+    "order": 148,
+    "type": 1
+  },
+  {
+    "id": 2354,
+    "name": "暗影S级精英杀手2",
+    "description": "成功讨伐在诺弗兰特出现的300只S级或更高级恶名精英。",
+    "points": 10,
+    "order": 149,
+    "type": 1
+  },
+  {
+    "id": 2355,
+    "name": "暗影S级精英杀手3",
+    "description": "成功讨伐在诺弗兰特出现的1000只S级或更高级恶名精英。",
+    "points": 10,
+    "order": 150,
+    "type": 1
+  },
+  {
+    "id": 2356,
+    "name": "狂热怪物猎人",
+    "description": "完成“暗影A级精英杀手3”、“暗影S级精英杀手3”两个成就。",
+    "points": 10,
+    "order": 151,
+    "type": 2
+  },
+  {
+    "id": 2997,
+    "name": "晓月S级精英杀手1",
+    "description": "成功讨伐在晓月之终途出现的30只S级或更高级恶名精英。",
+    "points": 10,
+    "order": 152,
+    "type": 1
+  },
+  {
+    "id": 2998,
+    "name": "晓月S级精英杀手2",
+    "description": "成功讨伐在晓月之终途出现的300只S级或更高级恶名精英。",
+    "points": 10,
+    "order": 153,
+    "type": 1
+  },
+  {
+    "id": 2999,
+    "name": "晓月S级精英杀手3",
+    "description": "成功讨伐在晓月之终途出现的1000只S级或更高级恶名精英。",
+    "points": 10,
+    "order": 154,
+    "type": 1
+  },
+  {
+    "id": 3000,
+    "name": "传说怪物猎人",
+    "description": "达成“晓月A级精英杀手3”和“晓月S级精英杀手3”两个成就。",
+    "points": 10,
+    "order": 155,
+    "type": 2
+  },
+  {
+    "id": 3534,
+    "name": "金曦S级精英杀手1",
+    "description": "成功讨伐在金曦之遗辉出现的30只S级或更高级恶名精英。",
+    "points": 10,
+    "order": 156,
+    "type": 1
+  },
+  {
+    "id": 3535,
+    "name": "金曦S级精英杀手2",
+    "description": "成功讨伐在金曦之遗辉出现的300只S级或更高级恶名精英。",
+    "points": 10,
+    "order": 157,
+    "type": 1
+  },
+  {
+    "id": 3536,
+    "name": "金曦S级精英杀手3",
+    "description": "成功讨伐在金曦之遗辉出现的1000只S级或更高级恶名精英。",
+    "points": 10,
+    "order": 158,
+    "type": 1
+  },
+  {
+    "id": 3537,
+    "name": "黄金怪物猎人",
+    "description": "达成“金曦A级精英杀手3”和“金曦S级精英杀手3”两个成就。",
+    "points": 10,
+    "order": 159,
+    "type": 2
+  }
+]

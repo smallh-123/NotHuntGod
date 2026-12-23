@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>我不是猎神 · 狩猎桌面（交互原型）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M18 2.5 30.5 9.2v12.9L18 33.5 5.5 22.1V9.2Z' fill='%23151b22' stroke='%23e5bf7f'/%3E%3Cpath d='M18 7.5 24.8 12 18 26.8 11.2 12Z' fill='%23e5bf7f'/%3E%3C/svg%3E">
+<style>
+/*__STYLE__*/
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true">
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+  <div class="glow glow-c"></div>
+  <div class="terrain-lines"></div>
+</div>
+
+<div class="stage">
+  <main class="app" id="app" data-density="m">
+
+    <header class="titlebar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M18 2.5 30.5 9.2v12.9L18 33.5 5.5 22.1V9.2Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M18 7.5 24.8 12 18 26.8 11.2 12Z" fill="currentColor" opacity=".94"/>
+          <circle cx="18" cy="13.8" r="1.7" fill="#14171c"/>
+          <path d="M8 12h3M25 12h3M18 28v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">我不是猎神</span>
+          <span class="brand-cn">狩猎桌面</span>
+        </div>
+        <span class="brand-rule" aria-hidden="true"></span>
+        <span class="brand-tag">不是猎神，只是把可去的 S 怪摆上桌面。</span>
+      </div>
+
+      <div class="titlebar-middle">
+        <button class="pill relay-pill" id="relayPill" type="button" title="打开中继与连接设置">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span>中继在线</span>
+          <span class="pill-rule" aria-hidden="true"></span>
+          <span class="mono">42 ms</span>
+        </button>
+
+        <span class="anchor" id="whereAnchor">
+          <button class="pill where-pill" id="wherePill" type="button" aria-haspopup="dialog" aria-expanded="false">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c-2.5 0-4.4 1.9-4.4 4.3 0 3.2 4.4 8.7 4.4 8.7s4.4-5.5 4.4-8.7C12.4 3.4 10.5 1.5 8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="5.9" r="1.45" fill="currentColor"/></svg>
+            <span id="whereLabel">神意之地 · 陆行鸟区</span>
+            <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="popover" id="wherePop" role="dialog" aria-label="出发条件" hidden>
+            <div class="pop-title">出发条件 <span class="demo-tag">DEMO</span></div>
+            <div class="where-now">
+              <span class="where-icon" aria-hidden="true"><i></i></span>
+              <div><b>利姆萨·罗敏萨</b><small>可从主城直接访问同大区服务器</small></div>
+              <span class="micro-ok">可跨服</span>
+            </div>
+            <label class="check-row">
+              <input type="checkbox" data-toggle="crossDc">
+              <span><b>允许跨大区远行</b><small>默认关闭；转区耗时更长，也更容易扑空</small></span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" data-toggle="inDuty">
+              <span><b>演示：我现在在副本里</b><small>所有出发路线会被暂停，可去数归零</small></span>
+            </label>
+            <div class="pop-note">这些条件改变后，可去分组、颜色和“出发”按钮会立刻重算。</div>
+            <button class="text-btn" type="button" data-open-settings="general">打开完整出发规则 →</button>
+          </div>
+        </span>
+      </div>
+
+      <div class="titlebar-right">
+        <span class="proto-badge" title="这是设计原型，不是已安装的游戏插件">交互原型</span>
+        <button class="icon-btn" id="bellBtn" type="button" title="模拟收到一条新上报" aria-label="模拟收到一条新上报">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.2a4.4 4.4 0 0 0-4.4 4.4v2.3L3 11.6h12l-1.6-2.7V6.6A4.4 4.4 0 0 0 9 2.2Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M7.3 13.6a1.8 1.8 0 0 0 3.4 0" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+          <span class="bell-ping" aria-hidden="true"></span>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" title="设置" aria-label="打开设置">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.2 10.2 4l2.2-.4.6 2.2 2 1-.4 2.2.8 2-1.4 1.8.2 2.3-2.2.3-1.1 2-2.1-.7-2.1.7-1.1-2-2.2-.3.2-2.3L2.2 11l.8-2-.4-2.2 2-1 .6-2.2L7.4 4Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><circle cx="9" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-main">
+        <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span><span id="heroEyebrow">S 级 · 实时狩猎桌面</span></div>
+        <h1 class="hero-title" id="heroTitle"><strong id="readyCount">8</strong><span class="title-unit" id="readyUnit">只现在可去</span></h1>
+        <div class="hero-sub" id="heroSub"></div>
+      </div>
+      <div class="hero-note">
+        <div class="hero-note-title"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 7v4M8 4.8v.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>可去，不等于一定还在</div>
+        <p>路线可行、情报够新才亮灯。没有可靠的剩余击杀时间，所以不编倒计时。</p>
+        <span class="anchor">
+          <button class="text-btn" id="legendBtn" type="button" aria-haspopup="dialog" aria-expanded="false">看判定规则 <span aria-hidden="true">→</span></button>
+          <div class="popover legend-pop" id="legendPop" role="dialog" aria-label="可去判定规则" hidden>
+            <div class="pop-title">“可去”怎么算？</div>
+            <div class="legend-grid">
+              <span class="legend-pill same"><i></i>可去 · 同服</span><span>同服，无阻挡，≤ 90 秒内确认</span>
+              <span class="legend-pill dc"><i></i>可去 · 跨服</span><span>同大区，可跨服，排队 ≤ 2 分钟，≤ 75 秒内确认</span>
+              <span class="legend-pill xdc"><i></i>可去 · 跨区</span><span>设置开启后，≤ 60 秒内确认</span>
+              <span class="legend-pill wait"><i></i>待确认</span><span>情报过期、排队偏长，先确认再出发</span>
+              <span class="legend-pill blocked"><i></i>去不了</span><span>有已知阻挡：副本内、跨区未开启等</span>
+            </div>
+            <p class="legend-foot">“可去”是 我不是猎神 的辅助判断，不是游戏官方字段。它只能说明：按当前信息，出发路线可用、情报还新鲜。</p>
+          </div>
+        </span>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <nav class="rank-tabs" id="rankTabs" aria-label="狩猎类型">
+        <button class="tab active" type="button" data-tab="S">S 级 <span class="tab-count" id="tabCountS">13</span></button>
+        <button class="tab" type="button" data-tab="A">A 级</button>
+        <button class="tab" type="button" data-tab="B">B 级</button>
+        <button class="tab" type="button" data-tab="FATE">危命</button>
+      </nav>
+      <div class="toolbar-right">
+        <label class="search-box" for="searchInput">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.4" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="m10.4 10.4 3.2 3.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+          <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索怪物、地图、服务器" aria-label="搜索怪物、地图、服务器">
+          <kbd>/</kbd>
+          <button class="search-clear" id="searchClear" type="button" title="清空搜索" aria-label="清空搜索" hidden>×</button>
+        </label>
+        <label class="select-wrap" for="sortSel" title="排序只在你操作时改变，不会每秒跳动">
+          <span class="select-label">排序</span>
+          <select id="sortSel">
+            <option value="reach">可去优先</option>
+            <option value="fresh">最新确认</option>
+            <option value="found">最新发现</option>
+            <option value="zone">地区与地图</option>
+            <option value="manual">手动排序</option>
+          </select>
+        </label>
+        <div class="segmented" id="viewToggle" role="group" aria-label="视图切换">
+          <button class="view-btn active" type="button" data-view="grid" title="大图标桌面" aria-label="大图标桌面"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor" opacity=".55"/><rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor" opacity=".55"/><rect x="9" y="9" width="5" height="5" rx="1" fill="currentColor"/></svg></button>
+          <button class="view-btn" type="button" data-view="list" title="列表视图" aria-label="列表视图"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="subbar">
+      <div class="reach-filters" id="reachFilters" role="group" aria-label="按可去状态筛选"></div>
+      <div class="subbar-right">
+        <div class="size-switch" id="sizeSwitch" role="group" aria-label="图标大小">
+          <span>图标</span>
+          <button type="button" data-size="s">S</button><button type="button" data-size="m" class="active">M</button><button type="button" data-size="l">L</button>
+        </div>
+        <span class="sort-hint"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.8v10.4M3.8 8.8 7 12.2l3.2-3.4" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>排序不会每秒跳动</span>
+      </div>
+    </section>
+
+    <section class="content" aria-label="狩猎列表">
+      <div class="scroll-area" id="scrollArea"></div>
+    </section>
+
+    <footer class="statusbar">
+      <div class="status-left">
+        <span class="online-dot" aria-hidden="true"></span><span>中继在线</span>
+        <span class="bar-sep"></span><span id="syncLabel">刚刚同步</span>
+        <button class="foot-btn" id="refreshBtn" type="button" title="重新同步演示数据，并重置演练计时">↻ 重新同步</button>
+        <span class="bar-sep"></span><span class="mono">我不是猎神 · 原型 v0.1</span>
+      </div>
+      <div class="status-right"><span>单击看详情</span><span>双击标点</span><span>拖动改手动顺序</span><span><kbd>Esc</kbd> 关闭</span></div>
+    </footer>
+
+    <div class="scrim" id="scrim"></div>
+    <aside class="drawer" id="drawer" aria-hidden="true" aria-label="狩猎详情"></aside>
+
+    <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+  </main>
+</div>
+
+<div class="modal-layer" id="settingsLayer" aria-hidden="true">
+  <div class="modal-scrim" data-close-settings></div>
+  <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <aside class="settings-nav">
+      <div class="settings-brand"><span class="settings-brand-mark">猎</span><div><b>我不是猎神</b><small>狩猎桌面 · 设置</small></div></div>
+      <nav id="settingsNav" aria-label="设置分类"></nav>
+      <div class="settings-nav-foot"><span>原型设置，仅演示交互</span><button type="button" class="text-btn" data-close-settings>关闭设置</button></div>
+    </aside>
+    <div class="settings-main">
+      <header class="settings-head"><div><div class="settings-kicker">SETTINGS</div><h2 id="settingsTitle">设置</h2></div><button class="icon-btn" type="button" data-close-settings aria-label="关闭设置"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m4 4 10 10M14 4 4 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></header>
+      <div class="settings-body" id="settingsBody"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/*__SCRIPT__*/
+</script>
+</body>
+</html>

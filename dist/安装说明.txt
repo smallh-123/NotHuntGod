@@ -1,0 +1,45 @@
+我不是猎神（NotHuntGod）v0.1.17
+FFXIV 国服卫月 / Dalamud API 15 · .NET 10
+
+【目录里必须保留的文件】
+- NotHuntGod.dll       插件主程序
+- NotHuntGod.json      Dalamud 插件清单（版本 0.1.17.0）
+- NotHuntGod.deps.json 依赖清单
+- Assets\marks\        47 张 S 级怪物外形图（*.webp）
+- Data\hunts.json      47 只 S 级目录与 sonarId 映射
+- Data\worlds.json     28 个国服世界与所属大区
+- Data\mobs.json       207 条 CN 魔物等阶 / 版本目录
+- Data\achievements.json 67 个怪物狩猎成就目录
+- images\icon.png      插件图标
+请把整个文件夹一起保留，不要只复制 DLL。
+
+【安装：开发插件位置】
+1. 把整个文件夹解压 / 复制到一个固定目录，例如：
+   D:\Dalamud\NotHuntGod\
+2. 在游戏内打开 /xlplugins -> 设置（Settings）-> 开发插件位置（Dev Plugin Locations）。
+3. 添加上面目录内 NotHuntGod.dll 的完整路径并勾选启用：
+   D:\Dalamud\NotHuntGod\NotHuntGod.dll
+   如果找不到该界面，可以在退出游戏后编辑
+   %APPDATA%\XIVLauncherCN\dalamudConfig.json
+   的 DevPluginLoadLocations 数组，加入：
+   { "Path": "D:\\Dalamud\\NotHuntGod\\NotHuntGod.dll", "IsEnabled": true, "Nickname": null }
+4. 重启游戏 / 卫月启动器（或按卫月提示重载）。进入游戏后主窗口会自动打开。
+
+【命令】
+/nhg            开关主窗口
+/nhg mini       打开精简模式小窗
+/nhg refresh    立即刷新公开快照
+/nhg settings   打开设置
+/nhg help       查看帮助
+
+【操作】
+- 实时列表 / 精简小窗 / 存活的 S 级图鉴卡片：左键 = 向默语输出带地图链接的坐标并请求 Lifestream 传送。
+- S 级行 / S 级卡片：右键 = 打开详情。
+- 传送需要已安装并启用的 Lifestream；最近以太之晶逻辑可选依赖 Divination.AetheryteLinkInChat。
+- 插件只读取 Garland Nest（银山雀儿）的公开快照，不上报、不需要账号或 Cookie。
+
+【数据与状态】
+- 数据源：https://nest.garlandtools.cn/api/hunts/snapshot/all
+- 编译与游戏外加载测试已通过；真实游戏角色中的完整界面、传送与地图链接仍需实机确认。
+- 怪物外形图来自 FFXIV Console Games Wiki，版权归原权利人所有；公开发行前请确认素材授权。
+- 本项目暂未附开源许可证，默认保留所有权利。

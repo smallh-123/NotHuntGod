@@ -1,0 +1,50 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+
+  <PropertyGroup>
+    <Version>0.1.17</Version>
+    <Author>smallh-123</Author>
+    <Name>我不是猎神</Name>
+    <Punchline>逆转时间，重启狩猎</Punchline>
+    <Description>逆转时间，重启狩猎</Description>
+    <RepoUrl>https://github.com/smallh-123/NotHuntGod</RepoUrl>
+    <Tags>hunt;hunts;s-rank;狩猎;S怪;47</Tags>
+
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>NotHuntGod</RootNamespace>
+    <AssemblyName>NotHuntGod</AssemblyName>
+
+    <!-- CN launcher fallback (same convention as the other plugins in this workspace). -->
+    <DalamudLibPath Condition="!Exists('$(DalamudLibPath)Dalamud.dll') and Exists('$(appdata)\XIVLauncherCN\addon\Hooks\dev\Dalamud.dll')">$(appdata)\XIVLauncherCN\addon\Hooks\dev\</DalamudLibPath>
+    <DalamudLibPath Condition="!Exists('$(DalamudLibPath)Dalamud.dll') and Exists('$(appdata)\XIVLauncher\addon\Hooks\dev\Dalamud.dll')">$(appdata)\XIVLauncher\addon\Hooks\dev\</DalamudLibPath>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <AssemblySearchPaths>$(AssemblySearchPaths);$(DalamudLibPath)</AssemblySearchPaths>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="Data\hunts.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Data\worlds.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Data\mobs.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Data\achievements.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\marks\*.webp">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="images\icon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

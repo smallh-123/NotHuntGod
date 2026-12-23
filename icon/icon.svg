@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="frameClip">
+      <rect width="512" height="512" rx="108"/>
+    </clipPath>
+    <radialGradient id="bgGlow" cx="50%" cy="38%" r="72%">
+      <stop offset="0" stop-color="#2C5960"/>
+      <stop offset="0.48" stop-color="#17353F"/>
+      <stop offset="1" stop-color="#09141D"/>
+    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#122832"/>
+      <stop offset="1" stop-color="#070E17"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF2BE"/>
+      <stop offset="0.42" stop-color="#F0C56D"/>
+      <stop offset="0.78" stop-color="#CC9148"/>
+      <stop offset="1" stop-color="#A56535"/>
+    </linearGradient>
+    <linearGradient id="goldFrame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE4A6"/>
+      <stop offset="0.5" stop-color="#C48943"/>
+      <stop offset="1" stop-color="#F2CF88"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#FFC593"/>
+      <stop offset="0.44" stop-color="#E78969"/>
+      <stop offset="1" stop-color="#B54E52"/>
+    </linearGradient>
+    <linearGradient id="hairBack" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#C76E5E"/>
+      <stop offset="0.55" stop-color="#9D484F"/>
+      <stop offset="1" stop-color="#722F42"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#FFF0DF"/>
+      <stop offset="0.6" stop-color="#FAD7BF"/>
+      <stop offset="1" stop-color="#EFB29D"/>
+    </linearGradient>
+    <linearGradient id="iris" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#76321C"/>
+      <stop offset="0.42" stop-color="#D97627"/>
+      <stop offset="0.78" stop-color="#F6B547"/>
+      <stop offset="1" stop-color="#FFE49A"/>
+    </linearGradient>
+    <linearGradient id="cloak" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#28515C"/>
+      <stop offset="0.52" stop-color="#173844"/>
+      <stop offset="1" stop-color="#0A1D29"/>
+    </linearGradient>
+    <linearGradient id="hood" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#32616A"/>
+      <stop offset="0.55" stop-color="#1B3F4B"/>
+      <stop offset="1" stop-color="#102832"/>
+    </linearGradient>
+    <linearGradient id="fluff" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF6E5"/>
+      <stop offset="1" stop-color="#D9C2A3"/>
+    </linearGradient>
+    <radialGradient id="blush" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FA8E88" stop-opacity="0.58"/>
+      <stop offset="1" stop-color="#FA8E88" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.3" fill="#9BD5CD" opacity="0.32"/>
+    </pattern>
+    <pattern id="lines" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <line x1="0" y1="0" x2="0" y2="22" stroke="#F0C56D" stroke-width="1" opacity="0.16"/>
+    </pattern>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5"/>
+      <feOffset dx="0" dy="6" result="offsetblur"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.42"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <g id="eye">
+      <ellipse cx="0" cy="2" rx="25" ry="30" fill="#FFFAF0"/>
+      <ellipse cx="0" cy="3" rx="17.5" ry="23" fill="url(#iris)"/>
+      <ellipse cx="0" cy="-6" rx="16" ry="9" fill="#3D1D16" opacity="0.25"/>
+      <ellipse cx="0" cy="6" rx="6.5" ry="12" fill="#27160F"/>
+      <ellipse cx="0" cy="15" rx="10" ry="7" fill="#FFE08B" opacity="0.45"/>
+      <circle cx="-7.5" cy="-4" r="5.5" fill="#FFFFFF"/>
+      <circle cx="7" cy="12" r="2.8" fill="#FFFFE8" opacity="0.9"/>
+      <path d="M-15 15 Q0 29 15 14" fill="none" stroke="#FFF1B4" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+      <path d="M-27 -8 Q-23 -30 1 -31 Q24 -30 27 -8" fill="none" stroke="#2A1920" stroke-width="8" stroke-linecap="round"/>
+      <path d="M25 -23 L35 -27" fill="none" stroke="#2A1920" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-24 24 Q-11 32 2 31" fill="none" stroke="#5C3033" stroke-width="2.8" stroke-linecap="round" opacity="0.8"/>
+    </g>
+    <g id="sparkle">
+      <path d="M0 -12 Q2 -2 12 0 Q2 2 0 12 Q-2 2 -12 0 Q-2 -2 0 -12Z" fill="url(#gold)"/>
+    </g>
+  </defs>
+
+  <g clip-path="url(#frameClip)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <rect width="512" height="512" fill="url(#bgGlow)" opacity="0.92"/>
+    <rect x="-20" y="310" width="552" height="250" fill="url(#dots)" transform="rotate(-9 256 430)" opacity="0.75"/>
+    <rect x="0" y="0" width="512" height="250" fill="url(#lines)" opacity="0.55"/>
+
+    <!-- quiet halo, ring and star field -->
+    <circle cx="256" cy="244" r="205" fill="none" stroke="#E9C471" stroke-width="2.5" opacity="0.28"/>
+    <circle cx="256" cy="244" r="193" fill="none" stroke="#F8D68D" stroke-width="2" stroke-dasharray="2 14" stroke-linecap="round" opacity="0.5"/>
+    <use href="#sparkle" transform="translate(66 127) scale(1.1)" opacity="0.92"/>
+    <use href="#sparkle" transform="translate(439 113) scale(0.8)" opacity="0.8"/>
+    <use href="#sparkle" transform="translate(442 310) scale(0.62)" opacity="0.75"/>
+    <use href="#sparkle" transform="translate(70 348) scale(0.58)" opacity="0.65"/>
+    <circle cx="420" cy="198" r="2.6" fill="#FFE3A0" opacity="0.9"/>
+    <circle cx="106" cy="237" r="2" fill="#FFE3A0" opacity="0.65"/>
+    <circle cx="389" cy="71" r="2.5" fill="#B5E7DE" opacity="0.6"/>
+    <circle cx="76" cy="80" r="2" fill="#B5E7DE" opacity="0.6"/>
+
+    <!-- animal-eared hunting hood, ears first so the hood hides their roots -->
+    <path d="M161 171 C130 137 109 96 93 53 C129 76 168 108 196 149 Z" fill="url(#hood)" stroke="#0F2A34" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M351 171 C382 137 403 96 419 53 C383 76 344 108 316 149 Z" fill="url(#hood)" stroke="#0F2A34" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M158 155 C137 130 120 101 108 75 C136 96 163 118 180 146 Z" fill="#EC998D" opacity="0.9"/>
+    <path d="M354 155 C375 130 392 101 404 75 C376 96 349 118 332 146 Z" fill="#EC998D" opacity="0.9"/>
+    <path d="M127 87 Q136 106 146 122" fill="none" stroke="#FFD2BB" stroke-width="4" stroke-linecap="round" opacity="0.62"/>
+    <path d="M385 87 Q376 106 366 122" fill="none" stroke="#FFD2BB" stroke-width="4" stroke-linecap="round" opacity="0.62"/>
+    <path d="M108 299 C96 211 142 114 256 104 C370 114 416 211 404 299 L423 348 C366 386 146 386 89 348 Z" fill="url(#hood)" stroke="#0E2630" stroke-width="5"/>
+
+    <!-- back hair -->
+    <path d="M122 288 C109 204 148 123 256 112 C364 123 403 204 390 288 C397 331 392 370 376 407 C358 379 347 355 340 328 C308 320 204 320 172 328 C165 355 154 379 136 407 C120 370 115 331 122 288 Z" fill="url(#hairBack)"/>
+    <path d="M157 330 C151 358 145 378 137 399" fill="none" stroke="#F0A187" stroke-width="5" stroke-linecap="round" opacity="0.26"/>
+    <path d="M355 330 C361 358 367 378 375 399" fill="none" stroke="#F0A187" stroke-width="5" stroke-linecap="round" opacity="0.26"/>
+
+    <!-- cloak shoulders -->
+    <path d="M54 512 C62 432 97 388 143 353 C162 382 195 407 226 421 L256 436 L286 421 C317 407 350 382 369 353 C415 388 450 432 458 512 Z" fill="url(#cloak)" stroke="#0C222D" stroke-width="5"/>
+    <path d="M88 491 C106 443 130 411 162 392" fill="none" stroke="#6EB6AF" stroke-width="5" stroke-linecap="round" opacity="0.28"/>
+    <path d="M424 491 C406 443 382 411 350 392" fill="none" stroke="#6EB6AF" stroke-width="5" stroke-linecap="round" opacity="0.28"/>
+    <path d="M106 471 C112 453 119 439 129 425" fill="none" stroke="#E7BF76" stroke-width="2.4" stroke-linecap="round" opacity="0.48"/>
+    <path d="M406 471 C400 453 393 439 383 425" fill="none" stroke="#E7BF76" stroke-width="2.4" stroke-linecap="round" opacity="0.48"/>
+
+    <!-- neck -->
+    <path d="M231 334 L281 334 L286 393 Q256 406 226 393 Z" fill="#E4A18F"/>
+    <path d="M234 347 Q256 362 278 347 L280 363 Q256 375 232 363 Z" fill="#C98077" opacity="0.45"/>
+
+    <!-- fluffy collar -->
+    <path d="M151 351 C173 378 201 392 256 394 C311 392 339 378 361 351 C375 369 387 392 392 416 C337 449 175 449 120 416 C125 392 137 369 151 351 Z" fill="url(#fluff)" stroke="#A98662" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M144 382 Q156 373 169 375 M343 375 Q356 373 368 382 M169 414 Q181 405 194 407 M318 407 Q331 405 343 414" fill="none" stroke="#B3906B" stroke-width="3" stroke-linecap="round" opacity="0.62"/>
+
+    <!-- face -->
+    <path d="M183 212 C178 246 180 289 196 321 C210 347 232 367 256 367 C280 367 302 347 316 321 C332 289 334 246 329 212 Z" fill="url(#skin)" stroke="#9B5A55" stroke-width="2.4" stroke-linejoin="round"/>
+    <ellipse cx="193" cy="307" rx="23" ry="11" fill="url(#blush)" opacity="0.72"/>
+    <ellipse cx="319" cy="307" rx="23" ry="11" fill="url(#blush)" opacity="0.72"/>
+
+    <!-- eyes + eyebrows -->
+    <use href="#eye" transform="translate(213 258)"/>
+    <use href="#eye" transform="translate(299 258)"/>
+    <path d="M188 216 Q212 204 235 212" fill="none" stroke="#8B4B45" stroke-width="5" stroke-linecap="round"/>
+    <path d="M277 212 Q300 204 324 216" fill="none" stroke="#8B4B45" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- tiny nose and a smirk with a fang -->
+    <path d="M251 289 Q256 294 261 289" fill="none" stroke="#BE7D70" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M243 321 Q256 335 271 320" fill="none" stroke="#843442" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M260 323 L265 334 L270 323 Z" fill="#FFF8E8" stroke="#843442" stroke-width="1.5" stroke-linejoin="round"/>
+
+    <!-- bangs -->
+    <path d="M171 244 C151 194 186 132 255 124 C324 132 361 194 341 244 C332 218 318 201 300 189 C298 212 282 232 258 244 C247 227 238 211 229 196 C219 217 199 235 171 244 Z" fill="url(#hair)" stroke="#8F3D43" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M185 227 C185 197 199 173 220 159 C217 186 211 210 197 229 Z" fill="url(#hair)"/>
+    <path d="M228 197 C230 168 244 143 255 129 C252 160 251 188 259 219 C248 213 238 205 228 197 Z" fill="url(#hair)"/>
+    <path d="M255 129 C276 136 294 151 305 172 C294 185 279 196 258 208 C254 184 252 157 255 129 Z" fill="url(#hair)"/>
+    <path d="M310 187 C326 204 337 221 340 243 C323 232 312 219 305 203 Z" fill="url(#hair)"/>
+    <path d="M183 258 C165 297 163 344 177 386 C188 371 194 350 197 327 C186 308 183 286 190 263 Z" fill="url(#hair)" stroke="#8F3D43" stroke-width="2.2"/>
+    <path d="M329 258 C347 297 349 344 335 386 C324 371 318 350 315 327 C326 308 329 286 322 263 Z" fill="url(#hair)" stroke="#8F3D43" stroke-width="2.2"/>
+    <path d="M193 250 C178 287 177 324 185 356" fill="none" stroke="#FFD2AE" stroke-width="4.2" stroke-linecap="round" opacity="0.48"/>
+    <path d="M321 250 C335 287 336 324 328 356" fill="none" stroke="#FFD2AE" stroke-width="4.2" stroke-linecap="round" opacity="0.4"/>
+    <path d="M207 151 C231 130 280 127 305 147" fill="none" stroke="#FFE1BF" stroke-width="7" stroke-linecap="round" opacity="0.46"/>
+    <path d="M189 222 C200 213 212 205 223 193" fill="none" stroke="#FFE1BF" stroke-width="3.5" stroke-linecap="round" opacity="0.4"/>
+
+    <!-- ahoge -->
+    <path d="M243 129 C242 98 260 72 290 78 C274 88 270 105 275 123 C265 116 255 120 243 129 Z" fill="url(#hair)" stroke="#8F3D43" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M259 100 Q271 86 285 85" fill="none" stroke="#FFE0B9" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+
+    <!-- golden star hairpin -->
+    <path d="M172 176 L177 190 L192 191 L181 201 L184 216 L172 207 L160 216 L162 201 L151 191 L166 190 Z" fill="url(#gold)" stroke="#7B4A2D" stroke-width="2.4" stroke-linejoin="round"/>
+
+    <!-- cape clasp / S medallion -->
+    <circle cx="256" cy="415" r="27" fill="#0A202B" stroke="#0C1D26" stroke-width="3"/>
+    <circle cx="256" cy="415" r="23" fill="url(#gold)" stroke="#7B4A2D" stroke-width="2.5"/>
+    <circle cx="256" cy="415" r="17.5" fill="#12333E"/>
+    <text x="256" y="424" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-style="italic" font-size="30" fill="url(#gold)">S</text>
+    <path d="M236 396 Q238 390 244 388 M276 396 Q274 390 268 388" fill="none" stroke="#FFE6A8" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
+
+    <!-- tiny NHG maker's mark -->
+    <rect x="191" y="465" width="130" height="26" rx="13" fill="#07131D" opacity="0.76" stroke="#E7BE76" stroke-width="1.4"/>
+    <text x="256" y="484" text-anchor="middle" font-family="'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', sans-serif" font-size="15" font-weight="700" letter-spacing="1.5" fill="#F6D999">NOT HUNT GOD</text>
+
+    <!-- ornate outer keyline -->
+    <rect x="12" y="12" width="488" height="488" rx="98" fill="none" stroke="url(#goldFrame)" stroke-width="3.5" opacity="0.86"/>
+    <rect x="21" y="21" width="470" height="470" rx="91" fill="none" stroke="#041018" stroke-width="1.5" opacity="0.65"/>
+  </g>
+</svg>

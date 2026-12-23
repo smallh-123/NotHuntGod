@@ -1,0 +1,1865 @@
+[
+  {
+    "id": 2936,
+    "name": "弗内乌斯",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 148,
+    "territoryName": "黑衣森林中央林区",
+    "mapId": 4
+  },
+  {
+    "id": 2937,
+    "name": "千眼凝胶",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 152,
+    "territoryName": "黑衣森林东部林区",
+    "mapId": 5
+  },
+  {
+    "id": 2938,
+    "name": "盖得",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 153,
+    "territoryName": "黑衣森林南部林区",
+    "mapId": 6
+  },
+  {
+    "id": 2939,
+    "name": "尾宿蛛蝎",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 154,
+    "territoryName": "黑衣森林北部林区",
+    "mapId": 7
+  },
+  {
+    "id": 2940,
+    "name": "阿列刻特利昂",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 140,
+    "territoryName": "西萨纳兰",
+    "mapId": 20
+  },
+  {
+    "id": 2941,
+    "name": "花舞仙人刺",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 141,
+    "territoryName": "中萨纳兰",
+    "mapId": 21
+  },
+  {
+    "id": 2942,
+    "name": "玛赫斯",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 145,
+    "territoryName": "东萨纳兰",
+    "mapId": 22
+  },
+  {
+    "id": 2943,
+    "name": "札尼戈",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 146,
+    "territoryName": "南萨纳兰",
+    "mapId": 23
+  },
+  {
+    "id": 2944,
+    "name": "菲兰德的遗火",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 147,
+    "territoryName": "北萨纳兰",
+    "mapId": 24
+  },
+  {
+    "id": 2945,
+    "name": "丑男子 沃迦加",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 134,
+    "territoryName": "中拉诺西亚",
+    "mapId": 15
+  },
+  {
+    "id": 2946,
+    "name": "乌克提希",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 135,
+    "territoryName": "拉诺西亚低地",
+    "mapId": 16
+  },
+  {
+    "id": 2947,
+    "name": "魔导地狱爪",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 137,
+    "territoryName": "东拉诺西亚",
+    "mapId": 17
+  },
+  {
+    "id": 2948,
+    "name": "纳恩",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 138,
+    "territoryName": "西拉诺西亚",
+    "mapId": 18
+  },
+  {
+    "id": 2949,
+    "name": "玛贝利",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 139,
+    "territoryName": "拉诺西亚高地",
+    "mapId": 19
+  },
+  {
+    "id": 2950,
+    "name": "角祖",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 180,
+    "territoryName": "拉诺西亚外地",
+    "mapId": 30
+  },
+  {
+    "id": 2951,
+    "name": "马拉克",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 155,
+    "territoryName": "库尔札斯中央高地",
+    "mapId": 53
+  },
+  {
+    "id": 2952,
+    "name": "库雷亚",
+    "rank": "A",
+    "patch": 2,
+    "territoryId": 156,
+    "territoryName": "摩杜纳",
+    "mapId": 25
+  },
+  {
+    "id": 4362,
+    "name": "米勒卡",
+    "rank": "A",
+    "patch": 3,
+    "territoryId": 397,
+    "territoryName": "库尔札斯西部高地",
+    "mapId": 211
+  },
+  {
+    "id": 4363,
+    "name": "卢芭",
+    "rank": "A",
+    "patch": 3,
+    "territoryId": 397,
+    "territoryName": "库尔札斯西部高地",
+    "mapId": 211
+  },
+  {
+    "id": 4364,
+    "name": "派拉斯特暴龙",
+    "rank": "A",
+    "patch": 3,
+    "territoryId": 398,
+    "territoryName": "龙堡参天高地",
+    "mapId": 212
+  },
+  {
+    "id": 4365,
+    "name": "双足飞龙之王",
+    "rank": "A",
+    "patch": 3,
+    "territoryId": 398,
+    "territoryName": "龙堡参天高地",
+    "mapId": 212
+  },
+  {
+    "id": 4366,
+    "name": "机工兵 斯利普金克斯",
+    "rank": "A",
+    "patch": 3,
+    "territoryId": 399,
+    "territoryName": "龙堡内陆低地",
+    "mapId": 213
+  },
+  {
+    "id": 4367,
+    "name": "斯特拉斯",
+    "rank": "A",
+    "patch": 3,
+    "territoryId": 399,
+    "territoryName": "龙堡内陆低地",
+    "mapId": 213
+  },
+  {
+    "id": 4368,
+    "name": "布涅",
+    "rank": "A",
+    "patch": 3,
+    "territoryId": 400,
+    "territoryName": "翻云雾海",
+    "mapId": 214
+  },
+  {
+    "id": 4369,
+    "name": "阿伽托斯",
+    "rank": "A",
+    "patch": 3,
+    "territoryId": 400,
+    "territoryName": "翻云雾海",
+    "mapId": 214
+  },
+  {
+    "id": 4370,
+    "name": "恩克拉多斯",
+    "rank": "A",
+    "patch": 3,
+    "territoryId": 401,
+    "territoryName": "阿巴拉提亚云海",
+    "mapId": 215
+  },
+  {
+    "id": 4371,
+    "name": "西斯尤",
+    "rank": "A",
+    "patch": 3,
+    "territoryId": 401,
+    "territoryName": "阿巴拉提亚云海",
+    "mapId": 215
+  },
+  {
+    "id": 4372,
+    "name": "坎帕提",
+    "rank": "A",
+    "patch": 3,
+    "territoryId": 402,
+    "territoryName": "魔大陆阿济兹拉",
+    "mapId": 216
+  },
+  {
+    "id": 4373,
+    "name": "恶臭狂花",
+    "rank": "A",
+    "patch": 3,
+    "territoryId": 402,
+    "territoryName": "魔大陆阿济兹拉",
+    "mapId": 216
+  },
+  {
+    "id": 5990,
+    "name": "奥迦斯",
+    "rank": "A",
+    "patch": 4,
+    "territoryId": 612,
+    "territoryName": "基拉巴尼亚边区",
+    "mapId": 367
+  },
+  {
+    "id": 5991,
+    "name": "女王蜂",
+    "rank": "A",
+    "patch": 4,
+    "territoryId": 612,
+    "territoryName": "基拉巴尼亚边区",
+    "mapId": 367
+  },
+  {
+    "id": 5992,
+    "name": "弗克施泰因",
+    "rank": "A",
+    "patch": 4,
+    "territoryId": 620,
+    "territoryName": "基拉巴尼亚山区",
+    "mapId": 368
+  },
+  {
+    "id": 5993,
+    "name": "熔骨炎蝎",
+    "rank": "A",
+    "patch": 4,
+    "territoryId": 620,
+    "territoryName": "基拉巴尼亚山区",
+    "mapId": 368
+  },
+  {
+    "id": 5994,
+    "name": "马希沙",
+    "rank": "A",
+    "patch": 4,
+    "territoryId": 621,
+    "territoryName": "基拉巴尼亚湖区",
+    "mapId": 369
+  },
+  {
+    "id": 5995,
+    "name": "泛光晶体",
+    "rank": "A",
+    "patch": 4,
+    "territoryId": 621,
+    "territoryName": "基拉巴尼亚湖区",
+    "mapId": 369
+  },
+  {
+    "id": 5996,
+    "name": "船幽灵",
+    "rank": "A",
+    "patch": 4,
+    "territoryId": 613,
+    "territoryName": "红玉海",
+    "mapId": 371
+  },
+  {
+    "id": 5997,
+    "name": "鬼观梦",
+    "rank": "A",
+    "patch": 4,
+    "territoryId": 613,
+    "territoryName": "红玉海",
+    "mapId": 371
+  },
+  {
+    "id": 5998,
+    "name": "象魔修罗",
+    "rank": "A",
+    "patch": 4,
+    "territoryId": 614,
+    "territoryName": "延夏",
+    "mapId": 354
+  },
+  {
+    "id": 5999,
+    "name": "安迦达",
+    "rank": "A",
+    "patch": 4,
+    "territoryId": 614,
+    "territoryName": "延夏",
+    "mapId": 354
+  },
+  {
+    "id": 6000,
+    "name": "基里麦卡拉",
+    "rank": "A",
+    "patch": 4,
+    "territoryId": 622,
+    "territoryName": "太阳神草原",
+    "mapId": 372
+  },
+  {
+    "id": 6001,
+    "name": "硕姆",
+    "rank": "A",
+    "patch": 4,
+    "territoryId": 622,
+    "territoryName": "太阳神草原",
+    "mapId": 372
+  },
+  {
+    "id": 8654,
+    "name": "泥人",
+    "rank": "A",
+    "patch": 5,
+    "territoryId": 816,
+    "territoryName": "伊尔美格",
+    "mapId": 494
+  },
+  {
+    "id": 8655,
+    "name": "保尔迪雅",
+    "rank": "A",
+    "patch": 5,
+    "territoryId": 816,
+    "territoryName": "伊尔美格",
+    "mapId": 494
+  },
+  {
+    "id": 8891,
+    "name": "苏帕伊",
+    "rank": "A",
+    "patch": 5,
+    "territoryId": 817,
+    "territoryName": "拉凯提卡大森林",
+    "mapId": 495
+  },
+  {
+    "id": 8892,
+    "name": "格拉斯曼",
+    "rank": "A",
+    "patch": 5,
+    "territoryId": 817,
+    "territoryName": "拉凯提卡大森林",
+    "mapId": 495
+  },
+  {
+    "id": 8896,
+    "name": "卢莎卡",
+    "rank": "A",
+    "patch": 5,
+    "territoryId": 818,
+    "territoryName": "黑风海",
+    "mapId": 496
+  },
+  {
+    "id": 8897,
+    "name": "巴力",
+    "rank": "A",
+    "patch": 5,
+    "territoryId": 818,
+    "territoryName": "黑风海",
+    "mapId": 496
+  },
+  {
+    "id": 8901,
+    "name": "马利克巨人掌",
+    "rank": "A",
+    "patch": 5,
+    "territoryId": 815,
+    "territoryName": "安穆·艾兰",
+    "mapId": 493
+  },
+  {
+    "id": 8902,
+    "name": "休格尔",
+    "rank": "A",
+    "patch": 5,
+    "territoryId": 815,
+    "territoryName": "安穆·艾兰",
+    "mapId": 493
+  },
+  {
+    "id": 8906,
+    "name": "纳克拉维",
+    "rank": "A",
+    "patch": 5,
+    "territoryId": 813,
+    "territoryName": "雷克兰德",
+    "mapId": 491
+  },
+  {
+    "id": 8907,
+    "name": "纳里蓬",
+    "rank": "A",
+    "patch": 5,
+    "territoryId": 813,
+    "territoryName": "雷克兰德",
+    "mapId": 491
+  },
+  {
+    "id": 8911,
+    "name": "小小杀手",
+    "rank": "A",
+    "patch": 5,
+    "territoryId": 814,
+    "territoryName": "珂露西亚岛",
+    "mapId": 492
+  },
+  {
+    "id": 8912,
+    "name": "乌拉坎",
+    "rank": "A",
+    "patch": 5,
+    "territoryId": 814,
+    "territoryName": "珂露西亚岛",
+    "mapId": 492
+  },
+  {
+    "id": 10623,
+    "name": "斯图希",
+    "rank": "A",
+    "patch": 6,
+    "territoryId": 956,
+    "territoryName": "迷津",
+    "mapId": 695
+  },
+  {
+    "id": 10624,
+    "name": "胡睹",
+    "rank": "A",
+    "patch": 6,
+    "territoryId": 956,
+    "territoryName": "迷津",
+    "mapId": 695
+  },
+  {
+    "id": 10625,
+    "name": "尤兰",
+    "rank": "A",
+    "patch": 6,
+    "territoryId": 957,
+    "territoryName": "萨维奈岛",
+    "mapId": 696
+  },
+  {
+    "id": 10626,
+    "name": "须羯里婆",
+    "rank": "A",
+    "patch": 6,
+    "territoryId": 957,
+    "territoryName": "萨维奈岛",
+    "mapId": 696
+  },
+  {
+    "id": 10627,
+    "name": "密涅瓦",
+    "rank": "A",
+    "patch": 6,
+    "territoryId": 958,
+    "territoryName": "加雷马",
+    "mapId": 697
+  },
+  {
+    "id": 10628,
+    "name": "黑杨树精",
+    "rank": "A",
+    "patch": 6,
+    "territoryId": 958,
+    "territoryName": "加雷马",
+    "mapId": 697
+  },
+  {
+    "id": 10629,
+    "name": "月面仙人刺女王",
+    "rank": "A",
+    "patch": 6,
+    "territoryId": 959,
+    "territoryName": "叹息海",
+    "mapId": 698
+  },
+  {
+    "id": 10630,
+    "name": "慕斯公主",
+    "rank": "A",
+    "patch": 6,
+    "territoryId": 959,
+    "territoryName": "叹息海",
+    "mapId": 698
+  },
+  {
+    "id": 10631,
+    "name": "固兰盖奇",
+    "rank": "A",
+    "patch": 6,
+    "territoryId": 961,
+    "territoryName": "厄尔庇斯",
+    "mapId": 700
+  },
+  {
+    "id": 10632,
+    "name": "瓣齿鲨",
+    "rank": "A",
+    "patch": 6,
+    "territoryId": 961,
+    "territoryName": "厄尔庇斯",
+    "mapId": 700
+  },
+  {
+    "id": 10633,
+    "name": "凡·艾尔",
+    "rank": "A",
+    "patch": 6,
+    "territoryId": 960,
+    "territoryName": "天外天垓",
+    "mapId": 699
+  },
+  {
+    "id": 10634,
+    "name": "伊塔总领",
+    "rank": "A",
+    "patch": 6,
+    "territoryId": 960,
+    "territoryName": "天外天垓",
+    "mapId": 699
+  },
+  {
+    "id": 12692,
+    "name": "幻煌鸟",
+    "rank": "A",
+    "patch": 7,
+    "territoryId": 1189,
+    "territoryName": "亚克特尔树海",
+    "mapId": 859
+  },
+  {
+    "id": 12753,
+    "name": "血鸣鼠",
+    "rank": "A",
+    "patch": 7,
+    "territoryId": 1189,
+    "territoryName": "亚克特尔树海",
+    "mapId": 859
+  },
+  {
+    "id": 13157,
+    "name": "海休瓦拉",
+    "rank": "A",
+    "patch": 7,
+    "territoryId": 1191,
+    "territoryName": "遗产之地",
+    "mapId": 861
+  },
+  {
+    "id": 13158,
+    "name": "多变装置",
+    "rank": "A",
+    "patch": 7,
+    "territoryId": 1191,
+    "territoryName": "遗产之地",
+    "mapId": 861
+  },
+  {
+    "id": 13361,
+    "name": "女王鹰蜂",
+    "rank": "A",
+    "patch": 7,
+    "territoryId": 1187,
+    "territoryName": "奥阔帕恰山",
+    "mapId": 857
+  },
+  {
+    "id": 13362,
+    "name": "内丘奇霍",
+    "rank": "A",
+    "patch": 7,
+    "territoryId": 1187,
+    "territoryName": "奥阔帕恰山",
+    "mapId": 857
+  },
+  {
+    "id": 13400,
+    "name": "艾海海陶瓦泡",
+    "rank": "A",
+    "patch": 7,
+    "territoryId": 1190,
+    "territoryName": "夏劳尼荒野",
+    "mapId": 860
+  },
+  {
+    "id": 13401,
+    "name": "凯海尼海亚麦尤伊",
+    "rank": "A",
+    "patch": 7,
+    "territoryId": 1190,
+    "territoryName": "夏劳尼荒野",
+    "mapId": 860
+  },
+  {
+    "id": 13435,
+    "name": "清扫者萨莉",
+    "rank": "A",
+    "patch": 7,
+    "territoryId": 1192,
+    "territoryName": "活着的记忆",
+    "mapId": 862
+  },
+  {
+    "id": 13436,
+    "name": "猫眼",
+    "rank": "A",
+    "patch": 7,
+    "territoryId": 1192,
+    "territoryName": "活着的记忆",
+    "mapId": 862
+  },
+  {
+    "id": 13442,
+    "name": "惊雨蟾蜍",
+    "rank": "A",
+    "patch": 7,
+    "territoryId": 1188,
+    "territoryName": "克扎玛乌卡湿地",
+    "mapId": 858
+  },
+  {
+    "id": 13443,
+    "name": "普库恰",
+    "rank": "A",
+    "patch": 7,
+    "territoryId": 1188,
+    "territoryName": "克扎玛乌卡湿地",
+    "mapId": 858
+  },
+  {
+    "id": 2919,
+    "name": "白鬼鼠王",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 148,
+    "territoryName": "黑衣森林中央林区",
+    "mapId": 4
+  },
+  {
+    "id": 2920,
+    "name": "击刺魔蜂索菲",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 152,
+    "territoryName": "黑衣森林东部林区",
+    "mapId": 5
+  },
+  {
+    "id": 2921,
+    "name": "君王鬼蜻蜓",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 153,
+    "territoryName": "黑衣森林南部林区",
+    "mapId": 6
+  },
+  {
+    "id": 2922,
+    "name": "天玑巨熊",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 154,
+    "territoryName": "黑衣森林北部林区",
+    "mapId": 7
+  },
+  {
+    "id": 2923,
+    "name": "阴沟毒液",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 140,
+    "territoryName": "西萨纳兰",
+    "mapId": 20
+  },
+  {
+    "id": 2924,
+    "name": "奥弗杰恩",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 141,
+    "territoryName": "中萨纳兰",
+    "mapId": 21
+  },
+  {
+    "id": 2925,
+    "name": "加特林针鼹",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 145,
+    "territoryName": "东萨纳兰",
+    "mapId": 22
+  },
+  {
+    "id": 2926,
+    "name": "死灰复燃的阿尔宾",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 146,
+    "territoryName": "南萨纳兰",
+    "mapId": 23
+  },
+  {
+    "id": 2927,
+    "name": "永恒不灭的菲兰德副耀士",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 147,
+    "territoryName": "北萨纳兰",
+    "mapId": 24
+  },
+  {
+    "id": 2928,
+    "name": "花林女郎",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 134,
+    "territoryName": "中拉诺西亚",
+    "mapId": 15
+  },
+  {
+    "id": 2929,
+    "name": "宽耳凶蝠",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 135,
+    "territoryName": "拉诺西亚低地",
+    "mapId": 16
+  },
+  {
+    "id": 2930,
+    "name": "血腥玛丽",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 137,
+    "territoryName": "东拉诺西亚",
+    "mapId": 17
+  },
+  {
+    "id": 2931,
+    "name": "暗盔魔蟹",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 138,
+    "territoryName": "西拉诺西亚",
+    "mapId": 18
+  },
+  {
+    "id": 2932,
+    "name": "米腊德罗斯蜂鸟",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 139,
+    "territoryName": "拉诺西亚高地",
+    "mapId": 19
+  },
+  {
+    "id": 2933,
+    "name": "巫刻猎鹫",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 180,
+    "territoryName": "拉诺西亚外地",
+    "mapId": 30
+  },
+  {
+    "id": 2934,
+    "name": "纳乌尔",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 155,
+    "territoryName": "库尔札斯中央高地",
+    "mapId": 53
+  },
+  {
+    "id": 2935,
+    "name": "水蛭王",
+    "rank": "B",
+    "patch": 2,
+    "territoryId": 156,
+    "territoryName": "摩杜纳",
+    "mapId": 25
+  },
+  {
+    "id": 4350,
+    "name": "阿尔提克",
+    "rank": "B",
+    "patch": 3,
+    "territoryId": 397,
+    "territoryName": "库尔札斯西部高地",
+    "mapId": 211
+  },
+  {
+    "id": 4351,
+    "name": "克鲁泽",
+    "rank": "B",
+    "patch": 3,
+    "territoryId": 397,
+    "territoryName": "库尔札斯西部高地",
+    "mapId": 211
+  },
+  {
+    "id": 4352,
+    "name": "骨颌彗星兵",
+    "rank": "B",
+    "patch": 3,
+    "territoryId": 398,
+    "territoryName": "龙堡参天高地",
+    "mapId": 212
+  },
+  {
+    "id": 4353,
+    "name": "提克斯塔",
+    "rank": "B",
+    "patch": 3,
+    "territoryId": 398,
+    "territoryName": "龙堡参天高地",
+    "mapId": 212
+  },
+  {
+    "id": 4354,
+    "name": "翼肢鲎",
+    "rank": "B",
+    "patch": 3,
+    "territoryId": 399,
+    "territoryName": "龙堡内陆低地",
+    "mapId": 213
+  },
+  {
+    "id": 4355,
+    "name": "布拉巨猿",
+    "rank": "B",
+    "patch": 3,
+    "territoryId": 399,
+    "territoryName": "龙堡内陆低地",
+    "mapId": 213
+  },
+  {
+    "id": 4356,
+    "name": "斯奇塔利斯",
+    "rank": "B",
+    "patch": 3,
+    "territoryId": 400,
+    "territoryName": "翻云雾海",
+    "mapId": 214
+  },
+  {
+    "id": 4357,
+    "name": "惊慌稻草龙",
+    "rank": "B",
+    "patch": 3,
+    "territoryId": 400,
+    "territoryName": "翻云雾海",
+    "mapId": 214
+  },
+  {
+    "id": 4358,
+    "name": "斯奎克",
+    "rank": "B",
+    "patch": 3,
+    "territoryId": 401,
+    "territoryName": "阿巴拉提亚云海",
+    "mapId": 215
+  },
+  {
+    "id": 4359,
+    "name": "飞舞翼 萨努瓦力",
+    "rank": "B",
+    "patch": 3,
+    "territoryId": 401,
+    "territoryName": "阿巴拉提亚云海",
+    "mapId": 215
+  },
+  {
+    "id": 4360,
+    "name": "利西达斯",
+    "rank": "B",
+    "patch": 3,
+    "territoryId": 402,
+    "territoryName": "魔大陆阿济兹拉",
+    "mapId": 216
+  },
+  {
+    "id": 4361,
+    "name": "全能机甲",
+    "rank": "B",
+    "patch": 3,
+    "territoryId": 402,
+    "territoryName": "魔大陆阿济兹拉",
+    "mapId": 216
+  },
+  {
+    "id": 6002,
+    "name": "剑豪 刑具",
+    "rank": "B",
+    "patch": 4,
+    "territoryId": 613,
+    "territoryName": "红玉海",
+    "mapId": 371
+  },
+  {
+    "id": 6003,
+    "name": "姑获鸟",
+    "rank": "B",
+    "patch": 4,
+    "territoryId": 613,
+    "territoryName": "红玉海",
+    "mapId": 371
+  },
+  {
+    "id": 6004,
+    "name": "大太",
+    "rank": "B",
+    "patch": 4,
+    "territoryId": 614,
+    "territoryName": "延夏",
+    "mapId": 354
+  },
+  {
+    "id": 6005,
+    "name": "闪雷击 鱼雷",
+    "rank": "B",
+    "patch": 4,
+    "territoryId": 614,
+    "territoryName": "延夏",
+    "mapId": 354
+  },
+  {
+    "id": 6006,
+    "name": "俱利摩",
+    "rank": "B",
+    "patch": 4,
+    "territoryId": 622,
+    "territoryName": "太阳神草原",
+    "mapId": 372
+  },
+  {
+    "id": 6007,
+    "name": "阿苏黄",
+    "rank": "B",
+    "patch": 4,
+    "territoryId": 622,
+    "territoryName": "太阳神草原",
+    "mapId": 372
+  },
+  {
+    "id": 6008,
+    "name": "影中暗 雅弥尼",
+    "rank": "B",
+    "patch": 4,
+    "territoryId": 612,
+    "territoryName": "基拉巴尼亚边区",
+    "mapId": 367
+  },
+  {
+    "id": 6009,
+    "name": "奥祖鲁姆",
+    "rank": "B",
+    "patch": 4,
+    "territoryId": 612,
+    "territoryName": "基拉巴尼亚边区",
+    "mapId": 367
+  },
+  {
+    "id": 6010,
+    "name": "蛇仆蚂蜓",
+    "rank": "B",
+    "patch": 4,
+    "territoryId": 620,
+    "territoryName": "基拉巴尼亚山区",
+    "mapId": 368
+  },
+  {
+    "id": 6011,
+    "name": "布卡卜",
+    "rank": "B",
+    "patch": 4,
+    "territoryId": 620,
+    "territoryName": "基拉巴尼亚山区",
+    "mapId": 368
+  },
+  {
+    "id": 6012,
+    "name": "玛涅斯",
+    "rank": "B",
+    "patch": 4,
+    "territoryId": 621,
+    "territoryName": "基拉巴尼亚湖区",
+    "mapId": 369
+  },
+  {
+    "id": 6013,
+    "name": "奇洼",
+    "rank": "B",
+    "patch": 4,
+    "territoryId": 621,
+    "territoryName": "基拉巴尼亚湖区",
+    "mapId": 369
+  },
+  {
+    "id": 8656,
+    "name": "杜莫伊",
+    "rank": "B",
+    "patch": 5,
+    "territoryId": 816,
+    "territoryName": "伊尔美格",
+    "mapId": 494
+  },
+  {
+    "id": 8657,
+    "name": "狐首虺",
+    "rank": "B",
+    "patch": 5,
+    "territoryId": 816,
+    "territoryName": "伊尔美格",
+    "mapId": 494
+  },
+  {
+    "id": 8893,
+    "name": "启灵果",
+    "rank": "B",
+    "patch": 5,
+    "territoryId": 817,
+    "territoryName": "拉凯提卡大森林",
+    "mapId": 495
+  },
+  {
+    "id": 8894,
+    "name": "帕查玛玛",
+    "rank": "B",
+    "patch": 5,
+    "territoryId": 817,
+    "territoryName": "拉凯提卡大森林",
+    "mapId": 495
+  },
+  {
+    "id": 8898,
+    "name": "徒手抓鱼 基乌嘶·渊斯",
+    "rank": "B",
+    "patch": 5,
+    "territoryId": 818,
+    "territoryName": "黑风海",
+    "mapId": 496
+  },
+  {
+    "id": 8899,
+    "name": "助祭大蟹",
+    "rank": "B",
+    "patch": 5,
+    "territoryId": 818,
+    "territoryName": "黑风海",
+    "mapId": 496
+  },
+  {
+    "id": 8903,
+    "name": "大井巨虫",
+    "rank": "B",
+    "patch": 5,
+    "territoryId": 815,
+    "territoryName": "安穆·艾兰",
+    "mapId": 493
+  },
+  {
+    "id": 8904,
+    "name": "残虐杂技师",
+    "rank": "B",
+    "patch": 5,
+    "territoryId": 815,
+    "territoryName": "安穆·艾兰",
+    "mapId": 493
+  },
+  {
+    "id": 8908,
+    "name": "浓毛兽",
+    "rank": "B",
+    "patch": 5,
+    "territoryId": 813,
+    "territoryName": "雷克兰德",
+    "mapId": 491
+  },
+  {
+    "id": 8909,
+    "name": "伊兹帕帕洛特尔",
+    "rank": "B",
+    "patch": 5,
+    "territoryId": 813,
+    "territoryName": "雷克兰德",
+    "mapId": 491
+  },
+  {
+    "id": 8913,
+    "name": "三合鸟儿",
+    "rank": "B",
+    "patch": 5,
+    "territoryId": 814,
+    "territoryName": "珂露西亚岛",
+    "mapId": 492
+  },
+  {
+    "id": 8914,
+    "name": "不屈号",
+    "rank": "B",
+    "patch": 5,
+    "territoryId": 814,
+    "territoryName": "珂露西亚岛",
+    "mapId": 492
+  },
+  {
+    "id": 10635,
+    "name": "草贤人",
+    "rank": "B",
+    "patch": 6,
+    "territoryId": 956,
+    "territoryName": "迷津",
+    "mapId": 695
+  },
+  {
+    "id": 10636,
+    "name": "哞哞",
+    "rank": "B",
+    "patch": 6,
+    "territoryId": 956,
+    "territoryName": "迷津",
+    "mapId": 695
+  },
+  {
+    "id": 10637,
+    "name": "金刚鸠摩罗",
+    "rank": "B",
+    "patch": 6,
+    "territoryId": 957,
+    "territoryName": "萨维奈岛",
+    "mapId": 696
+  },
+  {
+    "id": 10638,
+    "name": "伊罗婆缇",
+    "rank": "B",
+    "patch": 6,
+    "territoryId": 957,
+    "territoryName": "萨维奈岛",
+    "mapId": 696
+  },
+  {
+    "id": 10639,
+    "name": "战争贩子",
+    "rank": "B",
+    "patch": 6,
+    "territoryId": 958,
+    "territoryName": "加雷马",
+    "mapId": 697
+  },
+  {
+    "id": 10640,
+    "name": "皇帝的玫瑰",
+    "rank": "B",
+    "patch": 6,
+    "territoryId": 958,
+    "territoryName": "加雷马",
+    "mapId": 697
+  },
+  {
+    "id": 10641,
+    "name": "巨月蚤",
+    "rank": "B",
+    "patch": 6,
+    "territoryId": 959,
+    "territoryName": "叹息海",
+    "mapId": 698
+  },
+  {
+    "id": 10642,
+    "name": "起源石",
+    "rank": "B",
+    "patch": 6,
+    "territoryId": 959,
+    "territoryName": "叹息海",
+    "mapId": 698
+  },
+  {
+    "id": 10643,
+    "name": "尤姆卡克斯",
+    "rank": "B",
+    "patch": 6,
+    "territoryId": 961,
+    "territoryName": "厄尔庇斯",
+    "mapId": 700
+  },
+  {
+    "id": 10644,
+    "name": "肖科莫",
+    "rank": "B",
+    "patch": 6,
+    "territoryId": 961,
+    "territoryName": "厄尔庇斯",
+    "mapId": 700
+  },
+  {
+    "id": 10645,
+    "name": "等级作弊仪",
+    "rank": "B",
+    "patch": 6,
+    "territoryId": 960,
+    "territoryName": "天外天垓",
+    "mapId": 699
+  },
+  {
+    "id": 10646,
+    "name": "欧斯克·雷伊",
+    "rank": "B",
+    "patch": 6,
+    "territoryId": 960,
+    "territoryName": "天外天垓",
+    "mapId": 699
+  },
+  {
+    "id": 13144,
+    "name": "疯狂龙舌兰",
+    "rank": "B",
+    "patch": 7,
+    "territoryId": 1187,
+    "territoryName": "奥阔帕恰山",
+    "mapId": 857
+  },
+  {
+    "id": 13145,
+    "name": "卓伯卡布拉",
+    "rank": "B",
+    "patch": 7,
+    "territoryId": 1187,
+    "territoryName": "奥阔帕恰山",
+    "mapId": 857
+  },
+  {
+    "id": 13146,
+    "name": "撞角头",
+    "rank": "B",
+    "patch": 7,
+    "territoryId": 1188,
+    "territoryName": "克扎玛乌卡湿地",
+    "mapId": 858
+  },
+  {
+    "id": 13147,
+    "name": "格沃佐拜柯拜",
+    "rank": "B",
+    "patch": 7,
+    "territoryId": 1188,
+    "territoryName": "克扎玛乌卡湿地",
+    "mapId": 858
+  },
+  {
+    "id": 13148,
+    "name": "绿叶飞花 哈杜加",
+    "rank": "B",
+    "patch": 7,
+    "territoryId": 1189,
+    "territoryName": "亚克特尔树海",
+    "mapId": 859
+  },
+  {
+    "id": 13149,
+    "name": "休提因别克",
+    "rank": "B",
+    "patch": 7,
+    "territoryId": 1189,
+    "territoryName": "亚克特尔树海",
+    "mapId": 859
+  },
+  {
+    "id": 13150,
+    "name": "绝妙圆扇刺",
+    "rank": "B",
+    "patch": 7,
+    "territoryId": 1190,
+    "territoryName": "夏劳尼荒野",
+    "mapId": 860
+  },
+  {
+    "id": 13151,
+    "name": "乌克提纳",
+    "rank": "B",
+    "patch": 7,
+    "territoryId": 1190,
+    "territoryName": "夏劳尼荒野",
+    "mapId": 860
+  },
+  {
+    "id": 13152,
+    "name": "斩首魔鸟",
+    "rank": "B",
+    "patch": 7,
+    "territoryId": 1191,
+    "territoryName": "遗产之地",
+    "mapId": 861
+  },
+  {
+    "id": 13153,
+    "name": "高康特",
+    "rank": "B",
+    "patch": 7,
+    "territoryId": 1191,
+    "territoryName": "遗产之地",
+    "mapId": 861
+  },
+  {
+    "id": 13154,
+    "name": "携宝精",
+    "rank": "B",
+    "patch": 7,
+    "territoryId": 1192,
+    "territoryName": "活着的记忆",
+    "mapId": 862
+  },
+  {
+    "id": 13155,
+    "name": "第十三个孩子",
+    "rank": "B",
+    "patch": 7,
+    "territoryId": 1192,
+    "territoryName": "活着的记忆",
+    "mapId": 862
+  },
+  {
+    "id": 2953,
+    "name": "雷德罗巨蛇",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 148,
+    "territoryName": "黑衣森林中央林区",
+    "mapId": 4
+  },
+  {
+    "id": 2954,
+    "name": "乌尔伽鲁",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 152,
+    "territoryName": "黑衣森林东部林区",
+    "mapId": 5
+  },
+  {
+    "id": 2955,
+    "name": "夺心魔",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 153,
+    "territoryName": "黑衣森林南部林区",
+    "mapId": 6
+  },
+  {
+    "id": 2956,
+    "name": "千竿口花希达",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 154,
+    "territoryName": "黑衣森林北部林区",
+    "mapId": 7
+  },
+  {
+    "id": 2957,
+    "name": "虚无探索者",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 140,
+    "territoryName": "西萨纳兰",
+    "mapId": 20
+  },
+  {
+    "id": 2958,
+    "name": "布隆特斯",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 141,
+    "territoryName": "中萨纳兰",
+    "mapId": 21
+  },
+  {
+    "id": 2959,
+    "name": "巴拉乌尔",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 145,
+    "territoryName": "东萨纳兰",
+    "mapId": 22
+  },
+  {
+    "id": 2960,
+    "name": "努纽努维",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 146,
+    "territoryName": "南萨纳兰",
+    "mapId": 23
+  },
+  {
+    "id": 2961,
+    "name": "蚓螈巨虫",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 147,
+    "territoryName": "北萨纳兰",
+    "mapId": 24
+  },
+  {
+    "id": 2962,
+    "name": "护土精灵",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 134,
+    "territoryName": "中拉诺西亚",
+    "mapId": 15
+  },
+  {
+    "id": 2963,
+    "name": "咕尔呱洛斯",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 135,
+    "territoryName": "拉诺西亚低地",
+    "mapId": 16
+  },
+  {
+    "id": 2964,
+    "name": "伽洛克",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 137,
+    "territoryName": "东拉诺西亚",
+    "mapId": 17
+  },
+  {
+    "id": 2965,
+    "name": "火愤牛",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 138,
+    "territoryName": "西拉诺西亚",
+    "mapId": 18
+  },
+  {
+    "id": 2966,
+    "name": "南迪",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 139,
+    "territoryName": "拉诺西亚高地",
+    "mapId": 19
+  },
+  {
+    "id": 2967,
+    "name": "牛头黑神",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 180,
+    "territoryName": "拉诺西亚外地",
+    "mapId": 30
+  },
+  {
+    "id": 2968,
+    "name": "萨法特",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 155,
+    "territoryName": "库尔札斯中央高地",
+    "mapId": 53
+  },
+  {
+    "id": 2969,
+    "name": "阿格里帕",
+    "rank": "S",
+    "patch": 2,
+    "territoryId": 156,
+    "territoryName": "摩杜纳",
+    "mapId": 25
+  },
+  {
+    "id": 4374,
+    "name": "凯撒贝希摩斯",
+    "rank": "S",
+    "patch": 3,
+    "territoryId": 397,
+    "territoryName": "库尔札斯西部高地",
+    "mapId": 211
+  },
+  {
+    "id": 4375,
+    "name": "神穆尔鸟",
+    "rank": "S",
+    "patch": 3,
+    "territoryId": 398,
+    "territoryName": "龙堡参天高地",
+    "mapId": 212
+  },
+  {
+    "id": 4376,
+    "name": "苍白骑士",
+    "rank": "S",
+    "patch": 3,
+    "territoryId": 399,
+    "territoryName": "龙堡内陆低地",
+    "mapId": 213
+  },
+  {
+    "id": 4377,
+    "name": "刚德瑞瓦",
+    "rank": "S",
+    "patch": 3,
+    "territoryId": 400,
+    "territoryName": "翻云雾海",
+    "mapId": 214
+  },
+  {
+    "id": 4378,
+    "name": "极乐鸟",
+    "rank": "S",
+    "patch": 3,
+    "territoryId": 401,
+    "territoryName": "阿巴拉提亚云海",
+    "mapId": 215
+  },
+  {
+    "id": 4380,
+    "name": "卢克洛塔",
+    "rank": "S",
+    "patch": 3,
+    "territoryId": 402,
+    "territoryName": "魔大陆阿济兹拉",
+    "mapId": 216
+  },
+  {
+    "id": 5984,
+    "name": "巨大鳐",
+    "rank": "S",
+    "patch": 4,
+    "territoryId": 613,
+    "territoryName": "红玉海",
+    "mapId": 371
+  },
+  {
+    "id": 5985,
+    "name": "伽马",
+    "rank": "S",
+    "patch": 4,
+    "territoryId": 614,
+    "territoryName": "延夏",
+    "mapId": 354
+  },
+  {
+    "id": 5986,
+    "name": "兀鲁忽乃朝鲁",
+    "rank": "S",
+    "patch": 4,
+    "territoryId": 622,
+    "territoryName": "太阳神草原",
+    "mapId": 372
+  },
+  {
+    "id": 5987,
+    "name": "优昙婆罗花",
+    "rank": "S",
+    "patch": 4,
+    "territoryId": 612,
+    "territoryName": "基拉巴尼亚边区",
+    "mapId": 367
+  },
+  {
+    "id": 5988,
+    "name": "爬骨怪龙",
+    "rank": "S",
+    "patch": 4,
+    "territoryId": 620,
+    "territoryName": "基拉巴尼亚山区",
+    "mapId": 368
+  },
+  {
+    "id": 5989,
+    "name": "盐和光",
+    "rank": "S",
+    "patch": 4,
+    "territoryId": 621,
+    "territoryName": "基拉巴尼亚湖区",
+    "mapId": 369
+  },
+  {
+    "id": 8653,
+    "name": "阿格拉俄珀",
+    "rank": "S",
+    "patch": 5,
+    "territoryId": 816,
+    "territoryName": "伊尔美格",
+    "mapId": 494
+  },
+  {
+    "id": 8890,
+    "name": "伊休妲",
+    "rank": "S",
+    "patch": 5,
+    "territoryId": 817,
+    "territoryName": "拉凯提卡大森林",
+    "mapId": 495
+  },
+  {
+    "id": 8895,
+    "name": "顾尼图",
+    "rank": "S",
+    "patch": 5,
+    "territoryId": 818,
+    "territoryName": "黑风海",
+    "mapId": 496
+  },
+  {
+    "id": 8900,
+    "name": "多智兽",
+    "rank": "S",
+    "patch": 5,
+    "territoryId": 815,
+    "territoryName": "安穆·艾兰",
+    "mapId": 493
+  },
+  {
+    "id": 8905,
+    "name": "戾虫",
+    "rank": "S",
+    "patch": 5,
+    "territoryId": 813,
+    "territoryName": "雷克兰德",
+    "mapId": 491
+  },
+  {
+    "id": 8910,
+    "name": "得到宽恕的炫学",
+    "rank": "S",
+    "patch": 5,
+    "territoryId": 814,
+    "territoryName": "珂露西亚岛",
+    "mapId": 492
+  },
+  {
+    "id": 10617,
+    "name": "布弗鲁",
+    "rank": "S",
+    "patch": 6,
+    "territoryId": 956,
+    "territoryName": "迷津",
+    "mapId": 695
+  },
+  {
+    "id": 10618,
+    "name": "颇胝迦",
+    "rank": "S",
+    "patch": 6,
+    "territoryId": 957,
+    "territoryName": "萨维奈岛",
+    "mapId": 696
+  },
+  {
+    "id": 10619,
+    "name": "阿姆斯特朗",
+    "rank": "S",
+    "patch": 6,
+    "territoryId": 958,
+    "territoryName": "加雷马",
+    "mapId": 697
+  },
+  {
+    "id": 10620,
+    "name": "沉思之物",
+    "rank": "S",
+    "patch": 6,
+    "territoryId": 959,
+    "territoryName": "叹息海",
+    "mapId": 698
+  },
+  {
+    "id": 10621,
+    "name": "俄菲翁尼厄斯",
+    "rank": "S",
+    "patch": 6,
+    "territoryId": 961,
+    "territoryName": "厄尔庇斯",
+    "mapId": 700
+  },
+  {
+    "id": 10622,
+    "name": "狭缝",
+    "rank": "S",
+    "patch": 6,
+    "territoryId": 960,
+    "territoryName": "天外天垓",
+    "mapId": 699
+  },
+  {
+    "id": 12754,
+    "name": "内尤佐缇",
+    "rank": "S",
+    "patch": 7,
+    "territoryId": 1189,
+    "territoryName": "亚克特尔树海",
+    "mapId": 859
+  },
+  {
+    "id": 13156,
+    "name": "先驱勇士 阿提卡斯",
+    "rank": "S",
+    "patch": 7,
+    "territoryId": 1191,
+    "territoryName": "遗产之地",
+    "mapId": 861
+  },
+  {
+    "id": 13360,
+    "name": "厌忌之人 奇里格",
+    "rank": "S",
+    "patch": 7,
+    "territoryId": 1187,
+    "territoryName": "奥阔帕恰山",
+    "mapId": 857
+  },
+  {
+    "id": 13399,
+    "name": "山谢亚",
+    "rank": "S",
+    "patch": 7,
+    "territoryId": 1190,
+    "territoryName": "夏劳尼荒野",
+    "mapId": 860
+  },
+  {
+    "id": 13437,
+    "name": "天气预报机器人",
+    "rank": "S",
+    "patch": 7,
+    "territoryId": 1192,
+    "territoryName": "活着的记忆",
+    "mapId": 862
+  },
+  {
+    "id": 13444,
+    "name": "伊努索奇",
+    "rank": "S",
+    "patch": 7,
+    "territoryId": 1188,
+    "territoryName": "克扎玛乌卡湿地",
+    "mapId": 858
+  },
+  {
+    "id": 8915,
+    "name": "得到宽恕的叛乱",
+    "rank": "SS",
+    "patch": 5,
+    "territoryId": 817,
+    "territoryName": "拉凯提卡大森林",
+    "mapId": 495
+  },
+  {
+    "id": 10615,
+    "name": "克尔",
+    "rank": "SS",
+    "patch": 6,
+    "territoryId": 961,
+    "territoryName": "厄尔庇斯",
+    "mapId": 700
+  },
+  {
+    "id": 13406,
+    "name": "水晶化身之王",
+    "rank": "SS",
+    "patch": 7,
+    "territoryId": 1192,
+    "territoryName": "活着的记忆",
+    "mapId": 862
+  },
+  {
+    "id": 8916,
+    "name": "得到宽恕的流言",
+    "rank": "SSMinion",
+    "patch": 5,
+    "territoryId": 813,
+    "territoryName": "雷克兰德",
+    "mapId": 491
+  },
+  {
+    "id": 10616,
+    "name": "克尔的侍从",
+    "rank": "SSMinion",
+    "patch": 6,
+    "territoryId": 959,
+    "territoryName": "叹息海",
+    "mapId": 698
+  },
+  {
+    "id": 13407,
+    "name": "水晶化身",
+    "rank": "SSMinion",
+    "patch": 7,
+    "territoryId": 1190,
+    "territoryName": "夏劳尼荒野",
+    "mapId": 860
+  }
+]

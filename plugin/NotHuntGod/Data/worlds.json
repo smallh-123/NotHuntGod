@@ -1,0 +1,170 @@
+[
+  {
+    "id": 1043,
+    "name": "紫水栈桥",
+    "dc": "猫小胖区",
+    "label": "ZiShuiZhanQiao"
+  },
+  {
+    "id": 1045,
+    "name": "摩杜纳",
+    "dc": "猫小胖区",
+    "label": "MoDuNa"
+  },
+  {
+    "id": 1106,
+    "name": "静语庄园",
+    "dc": "猫小胖区",
+    "label": "JingYuZhuangYuan"
+  },
+  {
+    "id": 1169,
+    "name": "延夏",
+    "dc": "猫小胖区",
+    "label": "YanXia"
+  },
+  {
+    "id": 1177,
+    "name": "海猫茶屋",
+    "dc": "猫小胖区",
+    "label": "HaiMaoChaWu"
+  },
+  {
+    "id": 1178,
+    "name": "柔风海湾",
+    "dc": "猫小胖区",
+    "label": "RouFengHaiWan"
+  },
+  {
+    "id": 1179,
+    "name": "琥珀原",
+    "dc": "猫小胖区",
+    "label": "HuPoYuan"
+  },
+  {
+    "id": 1076,
+    "name": "白金幻象",
+    "dc": "莫古力区",
+    "label": "BaiJinHuanXiang"
+  },
+  {
+    "id": 1113,
+    "name": "旅人栈桥",
+    "dc": "莫古力区",
+    "label": "LvRenZhanQiao"
+  },
+  {
+    "id": 1121,
+    "name": "拂晓之间",
+    "dc": "莫古力区",
+    "label": "FuXiaoZhiJian"
+  },
+  {
+    "id": 1166,
+    "name": "龙巢神殿",
+    "dc": "莫古力区",
+    "label": "LongChaoShenDian"
+  },
+  {
+    "id": 1170,
+    "name": "潮风亭",
+    "dc": "莫古力区",
+    "label": "ChaoFengTing"
+  },
+  {
+    "id": 1171,
+    "name": "神拳痕",
+    "dc": "莫古力区",
+    "label": "ShenQuanHen"
+  },
+  {
+    "id": 1172,
+    "name": "白银乡",
+    "dc": "莫古力区",
+    "label": "BaiYinXiang"
+  },
+  {
+    "id": 1176,
+    "name": "梦羽宝境",
+    "dc": "莫古力区",
+    "label": "MengYuBaoJing"
+  },
+  {
+    "id": 1180,
+    "name": "太阳海岸",
+    "dc": "豆豆柴区",
+    "label": "TaiYangHaiAn2"
+  },
+  {
+    "id": 1183,
+    "name": "银泪湖",
+    "dc": "豆豆柴区",
+    "label": "YinLeiHu2"
+  },
+  {
+    "id": 1186,
+    "name": "伊修加德",
+    "dc": "豆豆柴区",
+    "label": "YiXiuJiaDe2"
+  },
+  {
+    "id": 1192,
+    "name": "水晶塔",
+    "dc": "豆豆柴区",
+    "label": "ShuiJingTa2"
+  },
+  {
+    "id": 1201,
+    "name": "红茶川",
+    "dc": "豆豆柴区",
+    "label": "HongChaChuan2"
+  },
+  {
+    "id": 1042,
+    "name": "拉诺西亚",
+    "dc": "陆行鸟区",
+    "label": "LaNuoXiYa"
+  },
+  {
+    "id": 1044,
+    "name": "幻影群岛",
+    "dc": "陆行鸟区",
+    "label": "HuanYingQunDao"
+  },
+  {
+    "id": 1060,
+    "name": "萌芽池",
+    "dc": "陆行鸟区",
+    "label": "MengYaChi"
+  },
+  {
+    "id": 1081,
+    "name": "神意之地",
+    "dc": "陆行鸟区",
+    "label": "ShenYiZhiDi"
+  },
+  {
+    "id": 1167,
+    "name": "红玉海",
+    "dc": "陆行鸟区",
+    "label": "HongYuHai"
+  },
+  {
+    "id": 1173,
+    "name": "宇宙和音",
+    "dc": "陆行鸟区",
+    "label": "YuZhouHeYin"
+  },
+  {
+    "id": 1174,
+    "name": "沃仙曦染",
+    "dc": "陆行鸟区",
+    "label": "WoXianXiRan"
+  },
+  {
+    "id": 1175,
+    "name": "晨曦王座",
+    "dc": "陆行鸟区",
+    "label": "ChenXiWangZuo"
+  }
+]
