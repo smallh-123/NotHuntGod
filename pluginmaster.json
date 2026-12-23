@@ -1,0 +1,38 @@
+[
+  {
+    "Author": "smallh-123",
+    "Name": "我不是猎神",
+    "InternalName": "NotHuntGod",
+    "AssemblyVersion": "0.1.17.0",
+    "Description": "逆转时间，重启狩猎。读取 Garland Nest 公开实时快照的 FFXIV 国服狩猎插件：实时狩猎列表、S 级图鉴、SS / SS 小怪、可去判定、成就监控、精简小窗与 Lifestream 传送。",
+    "ApplicableVersion": "any",
+    "Tags": [
+      "hunt",
+      "hunts",
+      "s-rank",
+      "狩猎",
+      "S怪",
+      "47"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "逆转时间，重启狩猎",
+    "AcceptsFeedback": true,
+    "Changelog": "v0.1.17：成就监控、精简模式小窗、出现提示、Lifestream 跨服传送与公开实时快照。",
+    "RepoUrl": "https://github.com/smallh-123/NotHuntGod",
+    "IconUrl": "https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/icon/icon-512.png",
+    "ImageUrls": [
+      "https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/%E9%A2%84%E8%A7%88.png"
+    ],
+    "DownloadLinkInstall": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.1.17/NotHuntGod-0.1.17.zip",
+    "DownloadLinkUpdate": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.1.17/NotHuntGod-0.1.17.zip",
+    "DownloadLinkTesting": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.1.17/NotHuntGod-0.1.17.zip",
+    "IsHide": false,
+    "IsTestingExclusive": false,
+    "DownloadCount": 0,
+    "LastUpdate": 1798046819
+  }
+]

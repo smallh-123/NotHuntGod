@@ -24,16 +24,26 @@
 
 ## 安装
 
-### 方式一：下载 Release 压缩包（推荐）
+### 方式一：添加到卫月自定义插件仓库（推荐）
+
+在卫月的插件仓库 / 自定义插件仓库设置中添加下面的地址，保存并刷新后，在插件安装器里搜索「我不是猎神」并安装：
+
+```text
+https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/pluginmaster.json
+```
+
+索引文件为 [`pluginmaster.json`](pluginmaster.json)；其中的安装 / 更新链接指向本仓库的 [v0.1.17 Release](https://github.com/smallh-123/NotHuntGod/releases/tag/v0.1.17)。
+
+### 方式二：下载 Release 压缩包（手动安装）
 
 1. 打开 [Releases](https://github.com/smallh-123/NotHuntGod/releases/latest)，下载最新的 `NotHuntGod-0.1.17.zip`。
 2. 解压到一个固定目录（例如 `D:\Dalamud\NotHuntGod\`），确认 `NotHuntGod.dll` 就在这个目录里。
 3. 游戏内打开 `/xlplugins` → 设置（Settings）→ **开发插件位置 / Dev Plugin Locations**，添加解压目录里的 `NotHuntGod.dll` 完整路径并启用。
 4. 按提示重启游戏或卫月启动器。进入游戏后主窗口首次加载会自动打开；可用 `/nhg` 再次开关。
 
-### 方式二：直接使用仓库里的 `dist`
+### 方式三：直接使用仓库里的 `dist`
 
-仓库的 [`dist/`](dist/) 目录就是完整的可部署目录，里面的 `NotHuntGod.dll` 与方式一的 DLL 相同。把整个 `dist` 文件夹复制到固定位置，再按上面的第 3、4 步把其中的 `NotHuntGod.dll` 加入开发插件位置即可。
+仓库的 [`dist/`](dist/) 目录就是完整的可部署目录，里面的 `NotHuntGod.dll` 与方式二的 DLL 相同。把整个 `dist` 文件夹复制到固定位置，再按方式二的第 3、4 步把其中的 `NotHuntGod.dll` 加入开发插件位置即可。
 
 **不要只复制 `NotHuntGod.dll` 单个文件**：同目录的 `NotHuntGod.json`、`Assets/marks/*.webp`、`Data/*.json` 和 `images/icon.png` 都必须保留。
 
@@ -87,6 +97,7 @@ dotnet run --project plugin/tests/LoadHarness -c Release -- plugin/NotHuntGod/bi
 
 | 路径 | 内容 |
 | --- | --- |
+| [`pluginmaster.json`](pluginmaster.json) | 卫月 / Dalamud 自定义插件仓库索引 |
 | [`plugin/NotHuntGod/`](plugin/NotHuntGod/) | Dalamud 插件源码（C#） |
 | [`plugin/tests/`](plugin/tests/) | Preflight 纯 Core 预检、LoadHarness 游戏外加载测试 |
 | [`dist/`](dist/) | 可直接导入卫月的 v0.1.17 构建产物与[安装说明](dist/安装说明.txt) |
