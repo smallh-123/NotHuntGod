@@ -83,7 +83,7 @@ public sealed class Plugin : IDalamudPlugin
         this.Config = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
         if (this.Config.Version < 2)
         {
-            // v0.1.19: the old pre-filled default was removed; keep custom comments intact.
+            // v0.2.00: the old pre-filled default was removed; keep custom comments intact.
             if (string.Equals(this.Config.HuntRecruitComment, "狩猎S级恶名精英，请勿提前开怪", StringComparison.Ordinal))
                 this.Config.HuntRecruitComment = string.Empty;
             this.Config.Version = 2;
@@ -376,7 +376,7 @@ public sealed class Plugin : IDalamudPlugin
             var lines = new[]
             {
                 $"time: {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}",
-                $"plugin: 我不是猎神 v0.1.19 (live Garland Nest snapshot; S-class includes SS/SSMinion, Lifestream left-click uses aetheryte world visit incl. 7.58+ cross-DC worlds, Echo line `S name HP N% territory<flower>server`)",
+                $"plugin: 我不是猎神 v0.2.00 (live Garland Nest snapshot; S-class includes SS/SSMinion, Lifestream left-click uses aetheryte world visit incl. 7.58+ cross-DC worlds, Echo line `S name HP N% territory<flower>server`)",
                 $"pluginDirectory: {pluginDirectory}",
                 $"hunts: {this.Controller.Hunts.Count} (active {this.Controller.Hunts.Count(h => h.Active)}, idle {this.Controller.Hunts.Count(h => !h.Active)})",
                 $"data: {dataPath} (exists={File.Exists(dataPath)})",

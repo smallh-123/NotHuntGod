@@ -1,16 +1,15 @@
-我不是猎神（NotHuntGod）v0.1.19
+我不是猎神（NotHuntGod）v0.2.00
 FFXIV 国服卫月 / Dalamud API 15 · .NET 10
 
-【v0.1.19 更新】
-- 修复部分跨服传送问题；迷津个别点位走完旧萨雷安路线后，会补发 Lifestream 小水晶传送。
-- 新增「一键招募」及相关设置：留言（上限 191 字节）、本服招募、一席限青魔且平均装备品级 531 以上。
-- 新增「Windows 通知」设置：出现提示只使用 Windows 通知栏，可开关通知声音。
-- 新增「死亡从天而降」专属彩蛋。
-- S 级图鉴改名「S怪图鉴」，SS / SS 小怪改为顶栏独立窗口；筛选 / 搜索 / 当前视图会保存到配置。
+【v0.2.00 更新】
+- 新增前置插件检测：设置「关于」页显示 Lifestream 与 AetheryteLinkInChat 的安装 / 启用状态和版本，每秒刷新。
+- 主界面移除顶栏「出发条件」弹窗；跨大区开关仍在设置「出发条件」页。
+- 主界面和精简窗的收藏成就改为逐条显示。
+- 版本号更新为 0.2.00。
 
 【目录里必须保留的文件】
 - NotHuntGod.dll       插件主程序
-- NotHuntGod.json      Dalamud 插件清单（版本 0.1.19.0）
+- NotHuntGod.json      Dalamud 插件清单（版本 0.2.0.0）
 - NotHuntGod.deps.json 依赖清单
 - Assets\marks\        47 张 S 级怪物外形图（*.webp）
 - Data\hunts.json      47 只 S 级目录与 sonarId 映射
@@ -44,6 +43,7 @@ https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/pluginmaster.json
 - 实时列表 / 精简小窗 / 存活的 S 级图鉴卡片：左键 = 向默语输出带地图链接的坐标并请求 Lifestream 传送。
 - S 级行 / S 级卡片：右键 = 打开详情。
 - 主界面顶部 / 精简小窗的「一键招募」：按设置填写并提交游戏原生怪物狩猎招募。
+- 设置「关于」页可查看 Lifestream、AetheryteLinkInChat 的安装 / 启用状态与版本。
 - 传送需要已安装并启用的 Lifestream；最近以太之晶逻辑可选依赖 Divination.AetheryteLinkInChat。
 - 插件只读取 Garland Nest（银山雀儿）的公开快照，不上报、不需要账号或 Cookie。
 

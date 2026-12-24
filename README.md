@@ -4,7 +4,7 @@
 
 面向 **FFXIV 国服（卫月 / XIVLauncherCN + Dalamud API 15）** 的狩猎插件。它只读取 [Garland Nest（银山雀儿）](https://nest.garlandtools.cn) 的公开实时快照，在游戏里显示 A / B / S / SS / SS 小怪的存活目击、S 级图鉴与“可去”辅助判断，并可通过 Lifestream 发起传送请求。
 
-**当前版本：v0.1.19** ｜ **Dalamud API 15** ｜ **.NET 10**
+**当前版本：v0.2.00** ｜ **Dalamud API 15** ｜ **.NET 10**
 
 ![我不是猎神 HTML 交互原型主界面（演示数据，不是 DLL 的实机截图）](预览.png)
 
@@ -18,6 +18,7 @@
 - **默语坐标链接 + 传送**：左键点击存活目击会向默语（Echo）输出带原生地图链接（MapLinkPayload）的 `S 名称 HP N% 区域服务器`，并通过 Lifestream 的公共 IPC 发起前往目标服务器 / 区域以太之晶的请求；安装 Divination.AetheryteLinkInChat 时优先用它的“最近以太之晶”逻辑。需要自行安装并启用 Lifestream，传送不会自动跑到坐标点。
 - **成就监控**：列出游戏「怪物狩猎」分类的 67 个成就及进度，可收藏；击杀后会自动刷新对应成就进度。
 - **一键招募**：主界面顶部和精简模式小窗都有「一键招募」按钮；在设置里配置留言、本服招募和“一席限青魔且平均装备品级 531 以上”等条件后，可自动填写并提交游戏原生怪物狩猎招募。
+- **前置插件检测**：设置「关于」页会列出 Lifestream 与 AetheryteLinkInChat 的安装 / 启用状态和版本，每秒自动刷新；它们不是运行插件所必需的。
 - **精简模式小窗**：`/nhg mini` 打开 420×360 小窗，只保留可去 / 待确认摘要与存活列表（含剩余 HP），继承主界面的筛选。
 - **出现提示**：可按等阶 / 版本筛选；只在怪物第一次出现在新快照时弹出 Windows 通知栏，并可在「Windows 通知」设置页开关通知声音。
 - **状态保存**：等阶 / 版本勾选、实时列表搜索、S怪图鉴筛选与搜索、主界面当前视图都会保存到配置。
@@ -34,11 +35,11 @@
 https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/pluginmaster.json
 ```
 
-索引文件为 [`pluginmaster.json`](pluginmaster.json)；其中的安装 / 更新链接指向本仓库的 [v0.1.19 Release](https://github.com/smallh-123/NotHuntGod/releases/tag/v0.1.19)。
+索引文件为 [`pluginmaster.json`](pluginmaster.json)；其中的安装 / 更新链接指向本仓库的 [v0.2.00 Release](https://github.com/smallh-123/NotHuntGod/releases/tag/v0.2.00)。
 
 ### 方式二：下载 Release 压缩包（手动安装）
 
-1. 打开 [Releases](https://github.com/smallh-123/NotHuntGod/releases/latest)，下载最新的 `NotHuntGod-0.1.19.zip`。
+1. 打开 [Releases](https://github.com/smallh-123/NotHuntGod/releases/latest)，下载最新的 `NotHuntGod-0.2.00.zip`。
 2. 解压到一个固定目录（例如 `D:\Dalamud\NotHuntGod\`），确认 `NotHuntGod.dll` 就在这个目录里。
 3. 游戏内打开 `/xlplugins` → 设置（Settings）→ **开发插件位置 / Dev Plugin Locations**，添加解压目录里的 `NotHuntGod.dll` 完整路径并启用。
 4. 按提示重启游戏或卫月启动器。进入游戏后主窗口首次加载会自动打开；可用 `/nhg` 再次开关。
@@ -52,7 +53,7 @@ https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/pluginmaster.json
 ### 依赖
 
 - 国服卫月（XIVLauncherCN）+ Dalamud API 15（开发时使用 Dalamud 15.x / .NET 10）。
-- 传送联动需要已安装并启用的 [Lifestream](https://github.com/JoooKiwi/Lifestream)；最近以太之晶逻辑可选依赖 Divination.AetheryteLinkInChat。不装它们时，实时列表、图鉴、成就监控等其余功能仍可使用。
+- 传送联动需要已安装并启用的 [Lifestream](https://github.com/JoooKiwi/Lifestream)；最近以太之晶逻辑可选依赖 Divination.AetheryteLinkInChat。不装它们时，实时列表、图鉴、成就监控等其余功能仍可使用；设置「关于」页可以查看它们的状态与版本。
 
 ## 命令
 
@@ -102,7 +103,7 @@ dotnet run --project plugin/tests/LoadHarness -c Release -- plugin/NotHuntGod/bi
 | [`pluginmaster.json`](pluginmaster.json) | 卫月 / Dalamud 自定义插件仓库索引 |
 | [`plugin/NotHuntGod/`](plugin/NotHuntGod/) | Dalamud 插件源码（C#） |
 | [`plugin/tests/`](plugin/tests/) | Preflight 纯 Core 预检、LoadHarness 游戏外加载测试 |
-| [`dist/`](dist/) | 可直接导入卫月的 v0.1.19 构建产物与[安装说明](dist/安装说明.txt) |
+| [`dist/`](dist/) | 可直接导入卫月的 v0.2.00 构建产物与[安装说明](dist/安装说明.txt) |
 | [`mockup/`](mockup/) | 单文件 HTML 交互原型（演示数据，可直接用浏览器打开） |
 | [`icon/`](icon/) | 原创看板娘「小猎」图标的 PNG / SVG 源文件 |
 | [`设计方案_v0.1.md`](设计方案_v0.1.md) | 早期设计稿与路线图（历史文档） |

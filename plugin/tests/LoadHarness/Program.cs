@@ -172,6 +172,27 @@ try
     if (pluginType.GetProperty("SsView", BindingFlags.Public | BindingFlags.Static)!.GetValue(null) is null)
         throw new InvalidOperationException("standalone SS / SSMinion window was not created");
     Console.WriteLine("ok - standalone SS / SSMinion window registered");
+    var dependencyType = assembly.GetType("NotHuntGod.PluginDependencies")!;
+    var exposedStub = Stub.Create<IExposedPlugin>();
+    ((Stub)(object)exposedStub).Custom = (method, _) => method.Name switch
+    {
+        "get_InternalName" => (true, (object?)"Lifestream"),
+        "get_IsLoaded" => (true, (object?)true),
+        "get_Version" => (true, (object?)new Version(2, 6, 0, 18)),
+        _ => (false, null),
+    };
+    var dependencyResult = (System.Collections.IList)dependencyType.GetMethod("Evaluate")!
+        .Invoke(null, new object?[] { new List<IExposedPlugin> { exposedStub } })!;
+    var dependencyFound = false;
+    foreach (var status in dependencyResult)
+    {
+        var internalName = (string)status.GetType().GetProperty("InternalName")!.GetValue(status)!;
+        var state = status.GetType().GetProperty("State")!.GetValue(status)!.ToString();
+        if (internalName == "Lifestream") dependencyFound = state == "Enabled";
+        if (internalName == "AetheryteLinkInChat") dependencyFound &= state == "Missing";
+    }
+    if (!dependencyFound) throw new InvalidOperationException("prerequisite plugin status detection failed");
+    Console.WriteLine("ok - About prerequisite plugin detection (Lifestream enabled, AetheryteLinkInChat missing)");
     var achievementService = pluginType.GetProperty("Achievements", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)
                               ?? throw new InvalidOperationException("Plugin.Achievements was not initialized");
     var achievementList = (System.Collections.ICollection)achievementService.GetType().GetProperty("All")!.GetValue(achievementService)!;

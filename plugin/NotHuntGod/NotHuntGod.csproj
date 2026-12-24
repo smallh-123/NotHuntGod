@@ -1,16 +1,15 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
 
   <PropertyGroup>
-    <Version>0.1.19</Version>
+    <Version>0.2.00</Version>
     <Author>smallh-123</Author>
     <Name>我不是猎神</Name>
     <Punchline>逆转时间，重启狩猎</Punchline>
     <Description>逆转时间，重启狩猎</Description>
-    <Changelog>1.修复了部分跨服问题
-2.新增一键招募功能及相关设置
-3.新增windows通知相关设置
-4.新增死亡从天而降专属彩蛋
-5.调整部分ui及插件文字内容</Changelog>
+    <Changelog>1.新增前置插件检测：设置「关于」页显示 Lifestream 与 AetheryteLinkInChat 的安装 / 启用状态和版本
+2.主界面移除顶栏「出发条件」弹窗，跨大区开关仍在设置「出发条件」页
+3.主界面和精简窗的收藏成就改为逐条显示
+4.版本号更新为 0.2.00</Changelog>
     <RepoUrl>https://github.com/smallh-123/NotHuntGod</RepoUrl>
     <Tags>hunt;hunts;s-rank;狩猎;S怪;47</Tags>
 

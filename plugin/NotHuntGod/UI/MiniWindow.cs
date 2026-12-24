@@ -100,7 +100,8 @@ public sealed class MiniWindow : Window
         if (favorites.Count > 0)
         {
             ImGui.PushStyleColor(ImGuiCol.Text, Theme.GoldSoft);
-            ImGui.TextWrapped("★ " + string.Join("  ·  ", favorites.Select(a => Plugin.Achievements.CompactLabel(a))));
+            foreach (var achievement in favorites)
+                ImGui.TextUnformatted("★ " + Plugin.Achievements.CompactLabel(achievement));
             ImGui.PopStyleColor();
         }
 

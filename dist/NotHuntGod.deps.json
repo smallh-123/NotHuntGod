@@ -6,7 +6,7 @@
   "compilationOptions": {},
   "targets": {
     ".NETCoreApp,Version=v10.0": {
-      "NotHuntGod/0.1.19": {
+      "NotHuntGod/0.2.00": {
         "runtime": {
           "NotHuntGod.dll": {}
         }
@@ -14,7 +14,7 @@
     }
   },
   "libraries": {
-    "NotHuntGod/0.1.19": {
+    "NotHuntGod/0.2.00": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

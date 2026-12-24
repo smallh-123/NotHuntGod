@@ -5,7 +5,7 @@ using Dalamud.Interface.Windowing;
 namespace NotHuntGod.UI;
 
 /// <summary>
-/// The v0.1.19 hunting desktop: an ImGui port of the HTML prototype with the
+/// The v0.2.00 hunting desktop: an ImGui port of the HTML prototype with the
 /// same 47-entry catalog, now populated by the public Garland Nest snapshot.
 /// It only reads; there is no outgoing report or self-hosted relay.
 /// </summary>
@@ -149,10 +149,7 @@ public sealed class MainWindow : Window
         }
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip("在「怪物狩猎」分组自动发布设置中填写的招募。");
-        ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX() + 16f, ImGui.GetWindowWidth() - 660f));
-        if (ImGui.Button("出发条件"))
-            ImGui.OpenPopup("##nhg_conditions");
-        ImGui.SameLine();
+        ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX() + 16f, ImGui.GetWindowWidth() - 585f));
         if (ImGui.Button("出现提示"))
             ImGui.OpenPopup("##nhg_alerts");
         if (ImGui.IsItemHovered())
@@ -176,20 +173,6 @@ public sealed class MainWindow : Window
         if (ImGui.Button("设置"))
             this.settingsWindow.IsOpen = true;
 
-        if (ImGui.BeginPopup("##nhg_conditions"))
-        {
-            ImGui.TextColored(Theme.GoldSoft, "出发条件（即时重算可去）");
-            ImGui.Separator();
-
-            var crossDc = this.controller.CrossDcAllowed;
-            if (ImGui.Checkbox("允许跨大区远行", ref crossDc))
-                this.controller.ToggleCrossDc(crossDc);
-            ImGui.TextWrapped("默认关闭。开启后，跨大区的存活 S 级会按跨区路线重新判定。");
-
-            ImGui.Separator();
-            ImGui.TextDisabled("存活状态来自实时快照（5 秒轮询），不是模拟数据。");
-            ImGui.EndPopup();
-        }
         if (ImGui.BeginPopup("##nhg_alerts"))
         {
             this.DrawAlertsPopup();
@@ -273,9 +256,9 @@ public sealed class MainWindow : Window
         var favorites = Plugin.Achievements.Favorites.ToList();
         if (favorites.Count == 0)
             return;
-        var text = "★ 收藏成就：" + string.Join("  ·  ", favorites.Select(a => Plugin.Achievements.CompactLabel(a)));
         ImGui.PushStyleColor(ImGuiCol.Text, Theme.GoldSoft);
-        ImGui.TextWrapped(text);
+        foreach (var achievement in favorites)
+            ImGui.TextUnformatted("★ " + Plugin.Achievements.CompactLabel(achievement));
         ImGui.PopStyleColor();
     }
 
@@ -652,7 +635,7 @@ public sealed class MainWindow : Window
     {
         ImGui.Spacing();
         ImGui.TextColored(Theme.GoldSoft, "同一张图鉴 · 这一页还没装样本");
-        ImGui.TextWrapped("本地 v0.1.19 的 S怪图鉴只装载了 47 只 S 级；SS / SS 小怪按 S 类显示。左键同时输出默语并请 Lifestream 经以太之晶传送。");
+        ImGui.TextWrapped("本地 v0.2.00 的 S怪图鉴只装载了 47 只 S 级；SS / SS 小怪按 S 类显示。左键同时输出默语并请 Lifestream 经以太之晶传送。");
         if (ImGui.Button("回到 S 级"))
             this.controller.Tab = "S";
     }

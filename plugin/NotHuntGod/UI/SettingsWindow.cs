@@ -14,6 +14,8 @@ public sealed class SettingsWindow : Window
     private readonly string iconPath;
     private ISharedImmediateTexture? iconTexture;
     private string? recruitCommentBuffer;
+    private List<PluginRequirementStatus> prerequisiteStatuses = [];
+    private DateTime nextPrerequisiteCheckAt = DateTime.MinValue;
 
     public SettingsWindow(HuntController controller, HuntIcons icons, string pluginDirectory, LiveHuntClient live)
         : base("设置 · 我不是猎神###NotHuntGodSettings")
@@ -52,7 +54,7 @@ public sealed class SettingsWindow : Window
 
     private void DrawCore()
     {
-        ImGui.TextColored(Theme.Gold, "我不是猎神 · 实时快照版 v0.1.19");
+        ImGui.TextColored(Theme.Gold, "我不是猎神 · 实时快照版 v0.2.00");
         ImGui.TextDisabled("逆转时间，重启狩猎");
         ImGui.Separator();
 
@@ -240,6 +242,63 @@ public sealed class SettingsWindow : Window
         ImGui.TextColored(Theme.Gold, "我不是猎神");
         ImGui.TextWrapped("逆转时间，重启狩猎");
         ImGui.EndGroup();
+        ImGui.Spacing();
+        ImGui.Separator();
+        ImGui.Spacing();
+        this.DrawPrerequisiteCheck();
         ImGui.EndTabItem();
+    }
+
+    private void DrawPrerequisiteCheck()
+    {
+        if (DateTime.UtcNow >= this.nextPrerequisiteCheckAt)
+        {
+            try
+            {
+                this.prerequisiteStatuses = PluginDependencies.Evaluate(Plugin.PluginInterface.InstalledPlugins);
+            }
+            catch (Exception ex)
+            {
+                Plugin.Log.Warning(ex, "[我不是猎神] 读取前置插件状态失败");
+                this.prerequisiteStatuses = [];
+            }
+            this.nextPrerequisiteCheckAt = DateTime.UtcNow.AddSeconds(1);
+        }
+
+        ImGui.TextColored(Theme.GoldSoft, "前置插件检测");
+        ImGui.TextWrapped("传送相关功能的前置插件；未安装或未启用不影响实时列表、成就和出现提示等其他功能。");
+        if (ImGui.BeginTable("##nhg_prerequisite_table", 3,
+                ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.SizingStretchProp))
+        {
+            ImGui.TableSetupColumn("插件");
+            ImGui.TableSetupColumn("用途");
+            ImGui.TableSetupColumn("状态", ImGuiTableColumnFlags.WidthFixed);
+            ImGui.TableHeadersRow();
+            foreach (var status in this.prerequisiteStatuses)
+            {
+                ImGui.TableNextRow();
+                ImGui.TableSetColumnIndex(0);
+                ImGui.TextUnformatted(status.DisplayName);
+                ImGui.TableSetColumnIndex(1);
+                ImGui.TextWrapped(status.Purpose);
+                ImGui.TableSetColumnIndex(2);
+                var color = status.State switch
+                {
+                    PluginRequirementState.Enabled => new Vector4(0.45f, 0.85f, 0.6f, 1f),
+                    PluginRequirementState.InstalledButDisabled => new Vector4(0.95f, 0.75f, 0.4f, 1f),
+                    _ => new Vector4(0.95f, 0.45f, 0.45f, 1f),
+                };
+                var text = status.State switch
+                {
+                    PluginRequirementState.Enabled => "已启用",
+                    PluginRequirementState.InstalledButDisabled => "已安装未启用",
+                    _ => "未安装",
+                };
+                if (status.Version is not null) text += " v" + status.Version;
+                ImGui.TextColored(color, text);
+            }
+            ImGui.EndTable();
+        }
+        ImGui.TextDisabled("状态每秒自动刷新。");
     }
 }
