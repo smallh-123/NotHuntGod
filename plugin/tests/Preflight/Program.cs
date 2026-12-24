@@ -243,6 +243,24 @@ Check(controller.Sort == "rankver" && rankVersionSorted.Count == 47 &&
     "rank/version default sort is selectable and orders the 47 S entries newest expansion first");
 controller.Sort = previousSort;
 
+var persistedConfig = new Configuration
+{
+    LiveRanks = ["S", "A"],
+    LiveVersions = ["7.0", "2.0"],
+    LiveSearch = "test",
+    CodexFilter = "ready",
+    CodexSearch = "codex-test",
+    MainViewMode = "codex",
+};
+var restoredController = new HuntController(dataPath, worlds, mobs, persistedConfig);
+Check(restoredController.LiveRanks.SetEquals(["S", "A"]) &&
+      restoredController.LiveVersions.SetEquals(["7.0", "2.0"]) &&
+      restoredController.LiveSearch == "test" &&
+      restoredController.Filter == "ready" &&
+      restoredController.Search == "codex-test" &&
+      restoredController.MainViewMode == "codex",
+    "filter buttons, search text and main view mode survive a plugin restart from saved configuration");
+
 try
 {
     LiveSnapshotParser.Parse("{\"type\":\"snapshot\",\"now\":0,\"results\":[]}", worlds, now);
@@ -258,7 +276,7 @@ Console.WriteLine("PREFLIGHT OK");
 if (liveFlag)
 {
     using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-    http.DefaultRequestHeaders.UserAgent.ParseAdd("NotHuntGod/0.1.17");
+    http.DefaultRequestHeaders.UserAgent.ParseAdd("NotHuntGod/0.1.19");
     var json = http.GetStringAsync(LiveHuntClient.SnapshotEndpoint).GetAwaiter().GetResult();
     var live = LiveSnapshotParser.Parse(json, worlds, DateTimeOffset.UtcNow);
     Console.WriteLine($"LIVE OK - Garland Nest snapshot parsed: {live.Sightings.Count} live rows ({live.Sightings.Count(s => s.Rank == "S")} S-rank), serverNow={live.ServerNow:O}");

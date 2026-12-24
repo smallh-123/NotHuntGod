@@ -18,7 +18,7 @@ public sealed class MiniWindow : Window
     private Exception? drawError;
 
     public MiniWindow(HuntController controller, LiveHuntClient live, Action openMain, Action<HuntEntry> openDetail)
-        : base("我不是猎神 · 精简###NotHuntGodMini")
+        : base("我不是猎神###NotHuntGodMini")
     {
         this.controller = controller;
         this.live = live;
@@ -64,6 +64,7 @@ public sealed class MiniWindow : Window
         try
         {
             this.DrawCore();
+            this.DrawAchievementGreeting();
         }
         catch (Exception ex)
         {
@@ -85,6 +86,12 @@ public sealed class MiniWindow : Window
         ImGui.TextColored(Theme.Gold, "◆ 我不是猎神");
         ImGui.SameLine();
         ImGui.TextDisabled("精简");
+        ImGui.SameLine();
+        if (ImGui.SmallButton("一键招募##nhg_mini_recruit"))
+        {
+            Plugin.Recruit.Begin(out var recruitMessage);
+            Plugin.ChatGui.Print("[我不是猎神] " + recruitMessage);
+        }
         ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX() + 12f, ImGui.GetWindowWidth() - 72f));
         if (ImGui.SmallButton("主界面##nhg_mini_main"))
             this.openMain();
@@ -116,6 +123,24 @@ public sealed class MiniWindow : Window
                 this.DrawRows(rows);
         }
         ImGui.EndChild();
+    }
+
+    private void DrawAchievementGreeting()
+    {
+        // 「金曦S级精英杀手3」completed: bright pink greeting in the mini window's title bar.
+        if (!Plugin.Achievements.IsCompleted(3536u)) return;
+        const string greeting = "欢迎《死亡从天而降》大人庇临";
+        var style = ImGui.GetStyle();
+        var pos = ImGui.GetWindowPos();
+        var titleWidth = ImGui.CalcTextSize("我不是猎神").X;
+        var start = new Vector2(pos.X + style.WindowPadding.X + titleWidth + 12f, pos.Y + style.FramePadding.Y);
+        var endX = pos.X + ImGui.GetWindowWidth() - 36f;
+        if (endX - start.X < 24f) return;
+
+        var drawList = ImGui.GetForegroundDrawList();
+        drawList.PushClipRect(start, new Vector2(endX, pos.Y + ImGui.GetFrameHeight()), true);
+        drawList.AddText(start, Theme.U32(Theme.Hex("#FF69B4")), greeting);
+        drawList.PopClipRect();
     }
 
     private List<LiveSighting> BuildRows()

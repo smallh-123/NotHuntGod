@@ -5,7 +5,7 @@ using Dalamud.Interface.Windowing;
 namespace NotHuntGod.UI;
 
 /// <summary>
-/// The v0.1.17 hunting desktop: an ImGui port of the HTML prototype with the
+/// The v0.1.19 hunting desktop: an ImGui port of the HTML prototype with the
 /// same 47-entry catalog, now populated by the public Garland Nest snapshot.
 /// It only reads; there is no outgoing report or self-hosted relay.
 /// </summary>
@@ -47,6 +47,7 @@ public sealed class MainWindow : Window
         this.live = live;
         this.openMini = openMini;
         this.openAchievements = openAchievements;
+        this.viewMode = controller.MainViewMode;
         this.searchBuffer = controller.Search;
 
         this.SizeConstraints = new WindowSizeConstraints
@@ -84,6 +85,7 @@ public sealed class MainWindow : Window
 
     private void DrawCore()
     {
+        this.controller.MainViewMode = this.viewMode;
         var styleCount = 0;
         void PushColor(ImGuiCol col, Vector4 color)
         {
@@ -120,13 +122,6 @@ public sealed class MainWindow : Window
                 return;
             }
 
-            if (this.viewMode == "ss")
-            {
-                this.DrawSsView();
-                this.DrawFooter();
-                return;
-            }
-
             this.DrawHero();
             this.DrawTabsAndToolbar();
             var vm = this.controller.BuildView();
@@ -146,7 +141,15 @@ public sealed class MainWindow : Window
         ImGui.SameLine();
         ImGui.TextDisabled("逆转时间，重启狩猎");
 
-        ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX() + 16f, ImGui.GetWindowWidth() - 585f));
+        ImGui.SameLine();
+        if (ImGui.Button("一键招募"))
+        {
+            Plugin.Recruit.Begin(out var recruitMessage);
+            this.SetMessage(recruitMessage);
+        }
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("在「怪物狩猎」分组自动发布设置中填写的招募。");
+        ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX() + 16f, ImGui.GetWindowWidth() - 660f));
         if (ImGui.Button("出发条件"))
             ImGui.OpenPopup("##nhg_conditions");
         ImGui.SameLine();
@@ -166,6 +169,9 @@ public sealed class MainWindow : Window
         ImGui.SameLine();
         if (ImGui.Button("成就监控"))
             this.openAchievements();
+        ImGui.SameLine();
+        if (ImGui.Button("SS / SS 小怪"))
+            Plugin.SsView.IsOpen = true;
         ImGui.SameLine();
         if (ImGui.Button("设置"))
             this.settingsWindow.IsOpen = true;
@@ -229,34 +235,16 @@ public sealed class MainWindow : Window
         }
 
         ImGui.Spacing();
-        var soundEnabled = config.HuntAlertSoundEnabled;
-        if (ImGui.Checkbox("游戏内提示音（se）", ref soundEnabled))
-        {
-            config.HuntAlertSoundEnabled = soundEnabled;
-            config.Save();
-        }
-        if (ImGui.BeginCombo("##nhg_alert_sound_choice", HuntAlertService.SoundLabel(config.HuntAlertSoundId)))
-        {
-            for (var id = HuntAlertService.MinSoundId; id <= HuntAlertService.MaxSoundId; id++)
-            {
-                if (ImGui.Selectable(HuntAlertService.SoundLabel(id) + "##nhg_alert_sound_" + id, config.HuntAlertSoundId == id))
-                {
-                    config.HuntAlertSoundId = id;
-                    config.Save();
-                }
-            }
-            ImGui.EndCombo();
-        }
-        ImGui.SameLine();
-        if (ImGui.SmallButton("试听"))
-            Plugin.Alerts.PlaySound(config.HuntAlertSoundId);
-        ImGui.TextDisabled("se.1–se.16 可选，试听使用游戏当前音效音量。");
-
-        ImGui.Spacing();
         var toastEnabled = config.HuntAlertToastEnabled;
         if (ImGui.Checkbox("Windows 通知栏提示", ref toastEnabled))
         {
             config.HuntAlertToastEnabled = toastEnabled;
+            config.Save();
+        }
+        var windowsSoundEnabled = config.HuntAlertWindowsSoundEnabled;
+        if (ImGui.Checkbox("Windows 通知开启声音", ref windowsSoundEnabled))
+        {
+            config.HuntAlertWindowsSoundEnabled = windowsSoundEnabled;
             config.Save();
         }
         ImGui.TextDisabled("通知内容：等阶 · 名字 · 版本 · 服务器 · 区域。");
@@ -266,8 +254,8 @@ public sealed class MainWindow : Window
             ImGui.Spacing();
             ImGui.TextDisabled("最近提示：" + Plugin.Alerts.LastAlert);
         }
-        if (config.HuntAlertsEnabled && !config.HuntAlertSoundEnabled && !config.HuntAlertToastEnabled)
-            ImGui.TextColored(Theme.Amber, "提示音与 Windows 通知都未勾选，出现时不会发出提示。");
+        if (config.HuntAlertsEnabled && !config.HuntAlertToastEnabled)
+            ImGui.TextColored(Theme.Amber, "Windows 通知栏提示未勾选，出现时不会提示。");
     }
 
     private static void ToggleAlertFilter(List<string> values, string value)
@@ -294,7 +282,7 @@ public sealed class MainWindow : Window
     private void DrawHero()
     {
         var (same, dc, xdc, wait, blocked, inactive, ready) = this.controller.Summarize();
-        ImGui.TextColored(Theme.Gold, $"S 级图鉴 · 全量 {this.controller.Hunts.Count} 只");
+        ImGui.TextColored(Theme.Gold, $"S怪图鉴 · 全量 {this.controller.Hunts.Count} 只");
 
         ImGui.SetWindowFontScale(1.55f);
         ImGui.PushStyleColor(ImGuiCol.Text, Theme.Cream);
@@ -316,110 +304,14 @@ public sealed class MainWindow : Window
         if (this.PillButton("实时列表", this.viewMode == "live", "nhg_view_live", Theme.Gold))
             this.viewMode = "live";
         ImGui.SameLine();
-        if (this.PillButton("S 级图鉴", this.viewMode == "codex", "nhg_view_codex", Theme.Gold))
+        if (this.PillButton("S怪图鉴", this.viewMode == "codex", "nhg_view_codex", Theme.Gold))
             this.viewMode = "codex";
         ImGui.SameLine();
-        if (this.PillButton("SS / SS 小怪", this.viewMode == "ss", "nhg_view_ss", Theme.Gold))
-            this.viewMode = "ss";
-        ImGui.SameLine();
-        ImGui.TextDisabled(this.viewMode switch
-        {
-            "live" => "可按等阶 / 版本组合筛选。",
-            "ss" => "SS 级 / SS 小怪 6 只资料与平台最近记录；存活时也出现在实时列表。",
-            _ => "全量 47 只 S 级桌面；暂无情报也保留在图鉴里。",
-        });
+        ImGui.TextDisabled(this.viewMode == "live"
+            ? "可按等阶 / 版本组合筛选。"
+            : "全量 47 只 S 怪桌面；暂无情报也保留在图鉴里。");
         ImGui.Separator();
     }
-
-    private void DrawSsView()
-    {
-        var catalog = this.controller.Mobs.All
-            .Where(m => m.Rank is "SS" or "SSMinion")
-            .OrderBy(m => m.Patch)
-            .ThenBy(m => m.Rank == "SS" ? 0 : 1)
-            .ThenBy(m => m.Id)
-            .ToList();
-        var liveSs = this.controller.AllLiveSightings
-            .Where(s => s.Rank is "SS" or "SSMinion")
-            .ToList();
-        var history = this.live.GetSsHistory();
-        var updated = this.live.GetStatus().LastSuccess is DateTimeOffset last
-            ? last.ToLocalTime().ToString("HH:mm:ss")
-            : "尚未成功";
-
-        ImGui.TextColored(Theme.Gold, "SS 级 · SS 小怪");
-        ImGui.SameLine();
-        ImGui.TextDisabled("不在 47 只常规 S 图鉴里；只在平台有存活记录时出现在实时列表，这里保留 6 只资料与最近记录。");
-        ImGui.TextDisabled($"当前 live 快照：SS / SS 小怪存活 {liveSs.Count} 条 · 最近记录每 30 秒刷新 · 快照更新于 {updated}");
-        if (ImGui.SmallButton("刷新 SS / SS 小怪最近记录"))
-            this.live.RequestRefresh();
-        ImGui.Separator();
-
-        var height = MathF.Max(180f, ImGui.GetContentRegionAvail().Y - 52f);
-        var visible = ImGui.BeginChild("##nhg_ss_list", new Vector2(0, height), false, ImGuiWindowFlags.None);
-        if (visible)
-        {
-            if (liveSs.Count == 0)
-                ImGui.TextColored(Theme.Amber, "平台当前快照没有存活 SS / SS 小怪；这两类只会短暂出现，出现时会自动进入“实时列表”。");
-
-            foreach (var mob in catalog)
-            {
-                var current = liveSs.Where(s => s.RawId == mob.Id).OrderByDescending(s => s.LastUpdatedMs).ToList();
-                var latest = history.Where(h => h.RawId == mob.Id).OrderByDescending(h => h.LastUpdatedMs).FirstOrDefault();
-                ImGui.TextColored(RankColor(mob.Rank), $"● {HuntController.RankLabel(mob.Rank)}");
-                ImGui.SameLine();
-                ImGui.TextColored(Theme.Cream, mob.Name);
-                ImGui.SameLine();
-                ImGui.TextDisabled($"· {HuntController.PatchLabel(mob.Patch)} · {PatchExpansion(mob.Patch)}");
-
-                if (current.Count > 0)
-                {
-                    foreach (var sighting in current)
-                    {
-                        var world = sighting.World?.Name ?? sighting.WorldName;
-                        var age = Math.Max(0, (DateTimeOffset.UtcNow - sighting.LastUpdated).TotalSeconds);
-                        ImGui.BulletText(FormattableString.Invariant(
-                            $"存活 · {world} · X:{sighting.X:0.0} Y:{sighting.Y:0.0} · HP {sighting.Progress}% · {HuntController.FmtAgo(age)}"));
-                    }
-                }
-                else
-                {
-                    ImGui.TextDisabled("  当前快照没有存活目击。");
-                }
-
-                if (latest is not null)
-                {
-                    var reason = latest.EndedReason switch
-                    {
-                        "killed" => "已击杀",
-                        "missing" => "停止上报",
-                        _ => latest.IsFinished ? "已结束" : "存活",
-                    };
-                    var age = Math.Max(0, (DateTimeOffset.UtcNow - latest.LastUpdated).TotalSeconds);
-                    ImGui.TextDisabled(FormattableString.Invariant(
-                        $"  最近记录：{latest.World?.Name ?? latest.WorldName} · X:{latest.X:0.0} Y:{latest.Y:0.0} · {reason} · {HuntController.FmtAgo(age)}"));
-                }
-                else
-                {
-                    ImGui.TextDisabled("  最近记录：正在获取，或平台暂无记录。");
-                }
-
-                ImGui.Separator();
-            }
-        }
-        ImGui.EndChild();
-    }
-
-    private static string PatchExpansion(int patch) => patch switch
-    {
-        2 => "重生之境",
-        3 => "苍穹之禁城",
-        4 => "红莲之狂潮",
-        5 => "暗影之逆焰",
-        6 => "晓月之终途",
-        7 => "金曦之遗辉",
-        _ => "—",
-    };
 
     private void DrawLiveView()
     {
@@ -522,23 +414,13 @@ public sealed class MainWindow : Window
                     : this.controller.AllLiveSightings.Count == 0
                         ? "平台本轮没有返回任何存活目击"
                         : "没有符合筛选条件的存活目击");
-                ImGui.TextWrapped(onlySpecial
-                    ? "SS / SS 小怪只会短暂存活；有存活记录时会自动进入实时列表。顶部“SS / SS 小怪”页始终保留 6 只资料和平台最近记录。"
+                var emptyHint = onlySpecial
+                    ? "SS / SS 小怪只会短暂存活；有存活记录时会自动进入实时列表。顶栏「SS / SS 小怪」按钮始终保留 6 只资料和平台最近记录。"
                     : this.controller.AllLiveSightings.Count == 0
-                        ? "快照只显示当前仍在场的目标；S 级暂无目击仍然保留在 S 级图鉴的 47 只里。平台每 5 秒刷新，也可以点“立即刷新”。"
-                        : "把等阶 / 版本改成“全部”，或清空搜索。筛选只作用于实时列表，不影响 S 级图鉴。");
-                if (ImGui.Button("清空筛选"))
-                    this.ClearLiveFilters();
-                ImGui.SameLine();
-                if (onlySpecial)
-                {
-                    if (ImGui.Button("查看 SS / SS 小怪"))
-                        this.viewMode = "ss";
-                }
-                else if (ImGui.Button("打开 S 级图鉴"))
-                {
-                    this.viewMode = "codex";
-                }
+                        ? "快照只显示当前仍在场的目标；S 级暂无目击仍然保留在 S怪图鉴的 47 只里。平台每 5 秒刷新，也可以点“立即刷新”。"
+                        : string.Empty;
+                if (emptyHint.Length > 0)
+                    ImGui.TextWrapped(emptyHint);
             }
             else
             {
@@ -631,7 +513,7 @@ public sealed class MainWindow : Window
                           $"X:{s.X:0.0} Y:{s.Y:0.0} · HP {s.Progress}% · 最后上报 {FmtReportAge(s.LastUpdated)}\n";
                 if (reach is not null)
                     tip += $"{reach.Label}：{reach.Reason}\n";
-                tip += "左键：默语坐标链接 + 最近以太之晶传送 · " + (hunt is not null ? "右键：打开 S 级图鉴详情" : "右键：该等阶暂无独立详情");
+                tip += "左键：默语坐标链接 + 最近以太之晶传送 · " + (hunt is not null ? "右键：打开 S怪图鉴详情" : "右键：该等阶暂无独立详情");
                 ImGui.SetTooltip(tip);
             }
             ImGui.PopID();
@@ -770,7 +652,7 @@ public sealed class MainWindow : Window
     {
         ImGui.Spacing();
         ImGui.TextColored(Theme.GoldSoft, "同一张图鉴 · 这一页还没装样本");
-        ImGui.TextWrapped("本地 v0.1.17 的 S 级图鉴只装载了 47 只 S 级；SS / SS 小怪按 S 类显示。左键同时输出默语并请 Lifestream 经以太之晶传送。");
+        ImGui.TextWrapped("本地 v0.1.19 的 S怪图鉴只装载了 47 只 S 级；SS / SS 小怪按 S 类显示。左键同时输出默语并请 Lifestream 经以太之晶传送。");
         if (ImGui.Button("回到 S 级"))
             this.controller.Tab = "S";
     }

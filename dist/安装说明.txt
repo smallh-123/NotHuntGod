@@ -1,9 +1,16 @@
-我不是猎神（NotHuntGod）v0.1.17
+我不是猎神（NotHuntGod）v0.1.19
 FFXIV 国服卫月 / Dalamud API 15 · .NET 10
+
+【v0.1.19 更新】
+- 修复部分跨服传送问题；迷津个别点位走完旧萨雷安路线后，会补发 Lifestream 小水晶传送。
+- 新增「一键招募」及相关设置：留言（上限 191 字节）、本服招募、一席限青魔且平均装备品级 531 以上。
+- 新增「Windows 通知」设置：出现提示只使用 Windows 通知栏，可开关通知声音。
+- 新增「死亡从天而降」专属彩蛋。
+- S 级图鉴改名「S怪图鉴」，SS / SS 小怪改为顶栏独立窗口；筛选 / 搜索 / 当前视图会保存到配置。
 
 【目录里必须保留的文件】
 - NotHuntGod.dll       插件主程序
-- NotHuntGod.json      Dalamud 插件清单（版本 0.1.17.0）
+- NotHuntGod.json      Dalamud 插件清单（版本 0.1.19.0）
 - NotHuntGod.deps.json 依赖清单
 - Assets\marks\        47 张 S 级怪物外形图（*.webp）
 - Data\hunts.json      47 只 S 级目录与 sonarId 映射
@@ -13,16 +20,17 @@ FFXIV 国服卫月 / Dalamud API 15 · .NET 10
 - images\icon.png      插件图标
 请把整个文件夹一起保留，不要只复制 DLL。
 
-【安装：开发插件位置】
+【安装：卫月自定义插件仓库（推荐，可自动更新）】
+在卫月的插件安装器设置 -> 自定义插件仓库中，添加：
+https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/pluginmaster.json
+保存并刷新，在插件安装器里找到「我不是猎神」点击安装。之后有新版本时会在插件列表中出现更新。
+
+【安装：手动指定 DLL】
 1. 把整个文件夹解压 / 复制到一个固定目录，例如：
    D:\Dalamud\NotHuntGod\
 2. 在游戏内打开 /xlplugins -> 设置（Settings）-> 开发插件位置（Dev Plugin Locations）。
 3. 添加上面目录内 NotHuntGod.dll 的完整路径并勾选启用：
    D:\Dalamud\NotHuntGod\NotHuntGod.dll
-   如果找不到该界面，可以在退出游戏后编辑
-   %APPDATA%\XIVLauncherCN\dalamudConfig.json
-   的 DevPluginLoadLocations 数组，加入：
-   { "Path": "D:\\Dalamud\\NotHuntGod\\NotHuntGod.dll", "IsEnabled": true, "Nickname": null }
 4. 重启游戏 / 卫月启动器（或按卫月提示重载）。进入游戏后主窗口会自动打开。
 
 【命令】
@@ -35,11 +43,12 @@ FFXIV 国服卫月 / Dalamud API 15 · .NET 10
 【操作】
 - 实时列表 / 精简小窗 / 存活的 S 级图鉴卡片：左键 = 向默语输出带地图链接的坐标并请求 Lifestream 传送。
 - S 级行 / S 级卡片：右键 = 打开详情。
+- 主界面顶部 / 精简小窗的「一键招募」：按设置填写并提交游戏原生怪物狩猎招募。
 - 传送需要已安装并启用的 Lifestream；最近以太之晶逻辑可选依赖 Divination.AetheryteLinkInChat。
 - 插件只读取 Garland Nest（银山雀儿）的公开快照，不上报、不需要账号或 Cookie。
 
 【数据与状态】
 - 数据源：https://nest.garlandtools.cn/api/hunts/snapshot/all
-- 编译与游戏外加载测试已通过；真实游戏角色中的完整界面、传送与地图链接仍需实机确认。
+- 编译、Preflight 与游戏外 LoadHarness 已通过；真实游戏角色中的完整界面、传送与地图链接仍需实机确认。
 - 怪物外形图来自 FFXIV Console Games Wiki，版权归原权利人所有；公开发行前请确认素材授权。
 - 本项目暂未附开源许可证，默认保留所有权利。

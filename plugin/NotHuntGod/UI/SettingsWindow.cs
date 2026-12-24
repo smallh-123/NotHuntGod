@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Textures;
 using Dalamud.Interface.Windowing;
@@ -12,6 +13,7 @@ public sealed class SettingsWindow : Window
     private readonly LiveHuntClient live;
     private readonly string iconPath;
     private ISharedImmediateTexture? iconTexture;
+    private string? recruitCommentBuffer;
 
     public SettingsWindow(HuntController controller, HuntIcons icons, string pluginDirectory, LiveHuntClient live)
         : base("设置 · 我不是猎神###NotHuntGodSettings")
@@ -50,7 +52,7 @@ public sealed class SettingsWindow : Window
 
     private void DrawCore()
     {
-        ImGui.TextColored(Theme.Gold, "我不是猎神 · 实时快照版 v0.1.17");
+        ImGui.TextColored(Theme.Gold, "我不是猎神 · 实时快照版 v0.1.19");
         ImGui.TextDisabled("逆转时间，重启狩猎");
         ImGui.Separator();
 
@@ -59,6 +61,8 @@ public sealed class SettingsWindow : Window
 
         this.DrawConditionsTab();
         this.DrawAppearanceTab();
+        this.DrawRecruitTab();
+        this.DrawNotificationTab();
         this.DrawRelayTab();
         this.DrawAboutTab();
 
@@ -126,12 +130,94 @@ public sealed class SettingsWindow : Window
         ImGui.BulletText($"状态：{status.Message}");
         ImGui.BulletText("上次成功：" + (status.LastSuccess is DateTimeOffset last ? last.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") : "尚未成功"));
         ImGui.BulletText($"当前判定位置：{this.controller.CurrentWorld} · {this.controller.CurrentDc}");
-        ImGui.BulletText($"全量 S 级图鉴：{this.controller.Hunts.Count} 只（常规 S 级 47 只）");
+        ImGui.BulletText($"全量 S怪图鉴：{this.controller.Hunts.Count} 只（常规 S 级 47 只）");
         ImGui.BulletText($"当前存活：{this.controller.Hunts.Count(h => h.Active)} 只；其余显示“暂无情报”");
         ImGui.Spacing();
         if (ImGui.Button("立即刷新实时快照"))
             this.live.RequestRefresh();
 
+        ImGui.EndTabItem();
+    }
+
+    private void DrawRecruitTab()
+    {
+        if (!ImGui.BeginTabItem("一键招募"))
+            return;
+
+        var config = Plugin.Recruit.Config;
+        ImGui.Spacing();
+        ImGui.TextColored(Theme.GoldSoft, "一键招募设置");
+        ImGui.TextWrapped("主界面和精简窗的「一键招募」会按下面的内容，在「怪物狩猎」分组自动发布招募。");
+        ImGui.Spacing();
+        ImGui.TextUnformatted("招募内容");
+        this.recruitCommentBuffer ??= config.HuntRecruitComment;
+        if (ImGui.InputTextMultiline("##nhg_recruit_comment", ref this.recruitCommentBuffer, 191, new Vector2(0, 78)))
+        {
+            var normalized = HuntRecruitService.NormalizeComment(this.recruitCommentBuffer);
+            this.recruitCommentBuffer = normalized;
+            config.HuntRecruitComment = normalized;
+            config.Save();
+        }
+        ImGui.TextDisabled($"招募留言 · {Encoding.UTF8.GetByteCount(this.recruitCommentBuffer ?? string.Empty)} / 191 字节");
+        ImGui.TextDisabled("分类固定为：怪物狩猎。");
+
+        ImGui.Spacing();
+        var limitToWorld = config.HuntRecruitLimitToWorld;
+        if (ImGui.Checkbox("本服招募（仅招募当前服务器的玩家）##nhg_recruit_world", ref limitToWorld))
+        {
+            config.HuntRecruitLimitToWorld = limitToWorld;
+            config.Save();
+        }
+
+        ImGui.Spacing();
+        var blueMageAndItemLevel = config.HuntRecruitBlueMageSlotAndIl531;
+        if (ImGui.Checkbox("一位成员限定青魔法师，且平均装备品级要求 531 以上##nhg_recruit_blue", ref blueMageAndItemLevel))
+        {
+            config.HuntRecruitBlueMageSlotAndIl531 = blueMageAndItemLevel;
+            config.Save();
+        }
+        ImGui.TextWrapped("勾选后：最后一个空位只接受青魔法师，并开启平均装备品级 531 的要求。");
+
+        ImGui.Spacing();
+        ImGui.Separator();
+        ImGui.TextWrapped("点击主界面 / 精简窗的「一键招募」后会直接填写并提交招募，不需要再手动点游戏里的招募按钮。");
+        if (!string.IsNullOrWhiteSpace(Plugin.Recruit.LastStatus))
+            ImGui.TextDisabled("最近状态：" + Plugin.Recruit.LastStatus);
+        ImGui.EndTabItem();
+    }
+
+    private void DrawNotificationTab()
+    {
+        if (!ImGui.BeginTabItem("Windows 通知"))
+            return;
+
+        var config = Plugin.Alerts.Config;
+        ImGui.Spacing();
+        ImGui.TextColored(Theme.GoldSoft, "Windows 通知设置");
+        ImGui.TextWrapped("出现提示的等阶 / 版本范围，请到主界面顶栏的「出现提示」中设置。");
+        ImGui.Spacing();
+
+        var alertsEnabled = config.HuntAlertsEnabled;
+        if (ImGui.Checkbox("启用出现提示##nhg_notify_enabled", ref alertsEnabled))
+        {
+            config.HuntAlertsEnabled = alertsEnabled;
+            config.Save();
+        }
+
+        var toastEnabled = config.HuntAlertToastEnabled;
+        if (ImGui.Checkbox("Windows 通知栏提示##nhg_notify_toast", ref toastEnabled))
+        {
+            config.HuntAlertToastEnabled = toastEnabled;
+            config.Save();
+        }
+        var windowsSoundEnabled = config.HuntAlertWindowsSoundEnabled;
+        if (ImGui.Checkbox("Windows 通知开启声音##nhg_notify_windows_sound", ref windowsSoundEnabled))
+        {
+            config.HuntAlertWindowsSoundEnabled = windowsSoundEnabled;
+            config.Save();
+        }
+        ImGui.TextWrapped("开启声音后，Windows 通知栏弹出提示时会同时播放 Windows 系统提示音（不是游戏内 se 音效）。");
+        ImGui.TextWrapped("通知包含：等阶、怪物名字、版本、服务器、区域。只在狩猎怪第一次出现在新快照时提示一次。");
         ImGui.EndTabItem();
     }
 

@@ -45,6 +45,12 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService]
     internal static IClientState ClientState { get; private set; } = null!;
 
+    [PluginService]
+    internal static IDataManager DataManager { get; private set; } = null!;
+
+    [PluginService]
+    internal static IGameGui GameGui { get; private set; } = null!;
+
     /// <summary>Optional Lifestream IPC bridge (same-world tp + cross-world TPAndChangeWorld).</summary>
     public static LifestreamIpc Lifestream { get; private set; } = null!;
 
@@ -56,6 +62,9 @@ public sealed class Plugin : IDalamudPlugin
 
     /// <summary>New-appearance alerts with selectable in-game sounds and Windows tray notifications.</summary>
     public static HuntAlertService Alerts { get; private set; } = null!;
+
+    /// <summary>One-click Party Finder recruitment in the fixed monster-hunt category.</summary>
+    public static HuntRecruitService Recruit { get; private set; } = null!;
 
     private readonly List<string> registeredCommands = [];
     private bool worldReadErrorLogged;
@@ -72,6 +81,14 @@ public sealed class Plugin : IDalamudPlugin
             pluginDirectory = AppContext.BaseDirectory;
 
         this.Config = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+        if (this.Config.Version < 2)
+        {
+            // v0.1.19: the old pre-filled default was removed; keep custom comments intact.
+            if (string.Equals(this.Config.HuntRecruitComment, "狩猎S级恶名精英，请勿提前开怪", StringComparison.Ordinal))
+                this.Config.HuntRecruitComment = string.Empty;
+            this.Config.Version = 2;
+            this.Config.Save();
+        }
         var dataPath = Path.Combine(pluginDirectory, "Data", "hunts.json");
         var worldsPath = Path.Combine(pluginDirectory, "Data", "worlds.json");
         var mobsPath = Path.Combine(pluginDirectory, "Data", "mobs.json");
@@ -82,6 +99,7 @@ public sealed class Plugin : IDalamudPlugin
         this.Live = new LiveHuntClient(worlds, Log);
         this.Icons = new HuntIcons(TextureProvider, pluginDirectory);
         Alerts = new HuntAlertService(this.Controller, this.Config, Log);
+        Recruit = new HuntRecruitService(this.Config, Log, GameGui);
         Achievements = new HuntAchievementService(Path.Combine(pluginDirectory, "Data", "achievements.json"), this.Config, Log);
         Lifestream = new LifestreamIpc(PluginInterface, Log);
         Travel = new HuntTravelService(Lifestream, new AetheryteLinkIpc(PluginInterface, Log), Log);
@@ -111,11 +129,13 @@ public sealed class Plugin : IDalamudPlugin
             });
         this.MainWindow = mainWindow;
         this.MiniWindow = miniWindow;
+        SsView = new SsWindow(this.Controller, this.Live);
 
         this.Windows.AddWindow(this.MainWindow);
         this.Windows.AddWindow(this.MiniWindow);
         this.Windows.AddWindow(this.Settings);
         this.Windows.AddWindow(this.AchievementsWindow);
+        this.Windows.AddWindow(SsView);
 
         PluginInterface.UiBuilder.OpenMainUi += this.OnOpenMainUi;
         PluginInterface.UiBuilder.OpenConfigUi += this.OnOpenConfigUi;
@@ -155,6 +175,8 @@ public sealed class Plugin : IDalamudPlugin
     public MainWindow MainWindow { get; }
 
     public MiniWindow MiniWindow { get; }
+
+    public static SsWindow SsView { get; private set; } = null!;
 
     public WindowSystem Windows { get; } = new("NotHuntGod");
 
@@ -342,6 +364,8 @@ public sealed class Plugin : IDalamudPlugin
         }
         Achievements.Update();
         Plugin.Travel.Update();
+        Recruit.Update();
+        this.Controller.PersistFilterStateIfChanged();
     }
 
     private void WriteLoadReport(string pluginDirectory, string dataPath, string worldsPath, string mobsPath)
@@ -352,7 +376,7 @@ public sealed class Plugin : IDalamudPlugin
             var lines = new[]
             {
                 $"time: {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}",
-                $"plugin: 我不是猎神 v0.1.17 (live Garland Nest snapshot; S-class includes SS/SSMinion, Lifestream left-click uses aetheryte world visit incl. 7.58+ cross-DC worlds, Echo line `S name HP N% territory<flower>server`)",
+                $"plugin: 我不是猎神 v0.1.19 (live Garland Nest snapshot; S-class includes SS/SSMinion, Lifestream left-click uses aetheryte world visit incl. 7.58+ cross-DC worlds, Echo line `S name HP N% territory<flower>server`)",
                 $"pluginDirectory: {pluginDirectory}",
                 $"hunts: {this.Controller.Hunts.Count} (active {this.Controller.Hunts.Count(h => h.Active)}, idle {this.Controller.Hunts.Count(h => !h.Active)})",
                 $"data: {dataPath} (exists={File.Exists(dataPath)})",

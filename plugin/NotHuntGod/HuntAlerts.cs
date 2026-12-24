@@ -8,9 +8,6 @@ namespace NotHuntGod;
 /// </summary>
 public sealed class HuntAlertService : IDisposable
 {
-    public const int MinSoundId = 1;
-    public const int MaxSoundId = 16;
-
     private readonly HuntController controller;
     private readonly Configuration config;
     private readonly IPluginLog log;
@@ -25,14 +22,11 @@ public sealed class HuntAlertService : IDisposable
         this.log = log;
         this.config.HuntAlertRanks ??= [];
         this.config.HuntAlertVersions ??= [];
-        this.config.HuntAlertSoundId = Math.Clamp(this.config.HuntAlertSoundId, MinSoundId, MaxSoundId);
     }
 
     public Configuration Config => this.config;
 
     public string LastAlert { get; private set; } = string.Empty;
-
-    public static string SoundLabel(int id) => $"se.{Math.Clamp(id, MinSoundId, MaxSoundId)}";
 
     public void OnAppeared(IReadOnlyList<LiveSighting> sightings)
     {
@@ -53,8 +47,8 @@ public sealed class HuntAlertService : IDisposable
         if (matches.Count == 0) return;
         foreach (var sighting in matches)
             this.Announce(sighting);
-        if (this.config.HuntAlertSoundEnabled)
-            this.PlaySound(this.config.HuntAlertSoundId);
+        if (this.config.HuntAlertToastEnabled && this.config.HuntAlertWindowsSoundEnabled)
+            this.PlayWindowsNotificationSound();
     }
 
     public bool Matches(LiveSighting sighting)
@@ -72,20 +66,17 @@ public sealed class HuntAlertService : IDisposable
         return versions.Contains(version, StringComparer.OrdinalIgnoreCase);
     }
 
-    public void PlaySound(int soundId)
+    private void PlayWindowsNotificationSound()
     {
-        soundId = Math.Clamp(soundId, MinSoundId, MaxSoundId);
         try
         {
-            unsafe
-            {
-                // Chat SFX se.1–se.16 are the same sounds used by macro <se.1>…<se.16>.
-                FFXIVClientStructs.FFXIV.Client.UI.UIGlobals.PlayChatSoundEffect((uint)soundId);
-            }
+            // Notification sound setting is on: ring the Windows system notification sound
+            // alongside the notification-area message (not a game chat SE).
+            System.Media.SystemSounds.Asterisk.Play();
         }
         catch (Exception ex)
         {
-            this.log.Warning(ex, "[我不是猎神] 播放游戏提示音失败（se.{SoundId}）", soundId);
+            this.log.Warning(ex, "[我不是猎神] 播放 Windows 通知声音失败");
         }
     }
 

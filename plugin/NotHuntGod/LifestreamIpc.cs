@@ -150,4 +150,32 @@ public sealed class LifestreamIpc
             return false;
         }
     }
+
+    /// <summary>
+    /// Send a command to Lifestream, e.g. an aethernet transfer that AetheryteLinkInChat's
+    /// route solver cannot express because the Labyrinthos destination shard is marked invisible.
+    /// </summary>
+    public bool TryExecuteCommand(string command, out string message)
+    {
+        message = string.Empty;
+        try
+        {
+            this.executeCommand ??= this.pluginInterface.GetIpcSubscriber<string, object>("Lifestream.ExecuteCommand");
+            if (!this.executeCommand.HasAction)
+            {
+                message = "未检测到 Lifestream（需要安装并在 /xlplugins 中启用）。";
+                return false;
+            }
+
+            this.executeCommand.InvokeAction(command);
+            message = "已请 Lifestream 执行 " + command;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            this.log.Debug(ex, "[我不是猎神] 调用 Lifestream ExecuteCommand 失败");
+            message = "Lifestream 未启用或 IPC 调用失败。";
+            return false;
+        }
+    }
 }

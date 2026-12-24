@@ -65,6 +65,8 @@ var playerState = Stub.Create<IPlayerState>();
 var condition = Stub.Create<ICondition>();
 var unlockState = Stub.Create<IUnlockState>();
 var clientState = Stub.Create<IClientState>();
+var dataManager = Stub.Create<IDataManager>();
+var gameGui = Stub.Create<IGameGui>();
 var framework = Stub.Create<IFramework>();
 Delegate? frameworkUpdateHandler = null;
 ((Stub)(object)framework).Custom = (method, methodArgs) =>
@@ -132,6 +134,8 @@ var services = new Dictionary<string, object>
     ["ICondition"] = condition,
     ["IUnlockState"] = unlockState,
     ["IClientState"] = clientState,
+    ["IDataManager"] = dataManager,
+    ["IGameGui"] = gameGui,
     ["IFramework"] = framework,
 };
 var injected = 0;
@@ -160,6 +164,14 @@ try
             throw new InvalidOperationException(windowName + " was not created");
     }
     Console.WriteLine("ok - MainWindow, MiniWindow and Settings were constructed");
+    var miniWindow = pluginType.GetProperty("MiniWindow")!.GetValue(plugin)!;
+    var miniWindowName = (string)miniWindow.GetType().GetProperty("WindowName")!.GetValue(miniWindow)!;
+    if (miniWindowName.Contains("精简", StringComparison.Ordinal))
+        throw new InvalidOperationException("mini window title still has suffix: " + miniWindowName);
+    Console.WriteLine("ok - mini window title suffix removed");
+    if (pluginType.GetProperty("SsView", BindingFlags.Public | BindingFlags.Static)!.GetValue(null) is null)
+        throw new InvalidOperationException("standalone SS / SSMinion window was not created");
+    Console.WriteLine("ok - standalone SS / SSMinion window registered");
     var achievementService = pluginType.GetProperty("Achievements", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)
                               ?? throw new InvalidOperationException("Plugin.Achievements was not initialized");
     var achievementList = (System.Collections.ICollection)achievementService.GetType().GetProperty("All")!.GetValue(achievementService)!;
@@ -224,7 +236,7 @@ try
     playerStateStub.Custom = (method, _) => method.Name == "get_IsLoaded" ? (true, (object?)true) : (false, null);
     onAppeared.Invoke(alerts, new object?[] { MakeSightings() }); // first snapshot: baseline only
     SetAlertConfig("HuntAlertsEnabled", true);
-    SetAlertConfig("HuntAlertSoundEnabled", false);
+    SetAlertConfig("HuntAlertWindowsSoundEnabled", false);
     SetAlertConfig("HuntAlertToastEnabled", false);
     SetAlertConfig("HuntAlertRanks", new List<string> { "S" });
     SetAlertConfig("HuntAlertVersions", new List<string> { "7.0" });
@@ -248,14 +260,24 @@ try
     if ((string)lastAlertField.GetValue(alerts)! != "sentinel")
         throw new InvalidOperationException("rank filter did not block an alert");
     Console.WriteLine("ok - appearance alerts: first snapshot baseline, no repeat while present, rank + version filters, text includes name/rank/version");
-    var soundLabel = (string)alertsType.GetMethod("SoundLabel")!.Invoke(null, new object[] { 3 })!;
-    if (soundLabel != "se.3") throw new InvalidOperationException("sound label was " + soundLabel);
-    var soundLabel16 = (string)alertsType.GetMethod("SoundLabel")!.Invoke(null, new object[] { 16 })!;
-    if (soundLabel16 != "se.16") throw new InvalidOperationException("sound label 16 was " + soundLabel16);
-    Console.WriteLine("ok - prompt sound choices use se.1–se.16 labels");
+    if (alertConfig.GetType().GetProperty("HuntAlertWindowsSoundEnabled") is null)
+        throw new InvalidOperationException("Windows notification sound setting was not added");
+    Console.WriteLine("ok - alert notification uses the Windows notification sound option (no game SE option)");
+    playerStateStub.Custom = originalPlayerStateCustom;
+    var recruit = pluginType.GetProperty("Recruit", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)
+                  ?? throw new InvalidOperationException("Plugin.Recruit was not initialized");
+    var normalizeComment = recruit.GetType().GetMethod("NormalizeComment")!;
+    var normalizedComment = (string)normalizeComment.Invoke(null, new object?[] { new string('龙', 100) })!;
+    if (System.Text.Encoding.UTF8.GetByteCount(normalizedComment) > 191)
+        throw new InvalidOperationException("recruit comment exceeds the native 191-byte buffer");
+    var recruitBegin = recruit.GetType().GetMethod("Begin")!;
+    var beginArgs = new object?[] { null };
+    if ((bool)recruitBegin.Invoke(recruit, beginArgs)! || beginArgs[0] is not string recruitMessage ||
+        !recruitMessage.Contains("尚未加载", StringComparison.Ordinal))
+        throw new InvalidOperationException("recruit startup guard did not fail safely before login");
+    Console.WriteLine("ok - one-click recruit config: comment is UTF-8 bounded to 191 bytes and startup is guarded before login");
     SetAlertConfig("HuntAlertRanks", new List<string>());
     SetAlertConfig("HuntAlertsEnabled", false);
-    playerStateStub.Custom = originalPlayerStateCustom;
 
     var echoHunt = pluginType.GetMethod("EchoHunt", BindingFlags.Public | BindingFlags.Static)
                    ?? throw new InvalidOperationException("Plugin.EchoHunt not found");
@@ -358,6 +380,33 @@ try
     if (!(bool)travel.GetType().GetProperty("HasPending")!.GetValue(travel)!)
         throw new InvalidOperationException("world change was not queued for arrival teleport");
     Console.WriteLine("ok - cross-world click changes world via Lifestream, waits for arrival, then queues AetheryteLinkInChat");
+
+    // Labyrinthos follow-up: AetheryteLinkInChat's old-Sharlayan leg stops because its
+    // "Hall of Artifice (Labyrinthos)" aethernet node is invisible. After the ALIC request
+    // lands in Old Sharlayan, we must send Lifestream the aethernet command ourselves.
+    var previousPlayerCustom = ((Stub)(object)playerState).Custom;
+    var previousClientCustom = ((Stub)(object)clientState).Custom;
+    ((Stub)(object)playerState).Custom = (method, _) =>
+        method.Name == "get_IsLoaded" ? (true, (object?)true) : (false, null);
+    ((Stub)(object)clientState).Custom = (method, _) =>
+        method.Name == "get_TerritoryType" ? (true, (object?)962u) : (false, null);
+    travel.GetType().GetField("labyrinthosAethernetName", BindingFlags.NonPublic | BindingFlags.Instance)!
+        .SetValue(travel, "测试水晶");
+    ipcActions.Clear();
+    var labyrinthosTarget = MakeTravelTarget("神意之地", 1081u, "迷津", 956u, 695u, 20.1f, 15.2f);
+    var labyrinthosArgs = new object?[] { "神意之地", labyrinthosTarget, null };
+    if (!(bool)travelTo.Invoke(travel, labyrinthosArgs)!)
+        throw new InvalidOperationException("Labyrinthos TravelTo failed");
+    travel.GetType().GetField("labyrinthosCommandAt", BindingFlags.NonPublic | BindingFlags.Instance)!
+        .SetValue(travel, DateTime.UtcNow.AddSeconds(-1));
+    travel.GetType().GetMethod("Update")!.Invoke(travel, null);
+    var labyrinthosCall = ipcActions.LastOrDefault(a => a.Name == "Lifestream.ExecuteCommand");
+    if (labyrinthosCall.Name is null || labyrinthosCall.Args is not { Length: 1 } labyrinthosCommandArgs ||
+        (string?)labyrinthosCommandArgs[0] != "li 测试水晶")
+        throw new InvalidOperationException("Labyrinthos follow-up aethernet command was not sent: " + labyrinthosCall.Name);
+    Console.WriteLine("ok - Labyrinthos Old Sharlayan leg sends the missing Lifestream aethernet follow-up");
+    ((Stub)(object)playerState).Custom = previousPlayerCustom;
+    ((Stub)(object)clientState).Custom = previousClientCustom;
 
     var report = Path.Combine(configurationDirectory, "load-report.txt");
     if (!File.Exists(report)) throw new InvalidOperationException("load-report.txt was not written");

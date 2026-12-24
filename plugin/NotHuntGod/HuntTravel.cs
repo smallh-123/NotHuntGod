@@ -1,7 +1,9 @@
 using System.Numerics;
+using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Ipc;
 using Dalamud.Plugin.Services;
+using Lumina.Excel.Sheets;
 
 namespace NotHuntGod;
 
@@ -113,6 +115,13 @@ public sealed class HuntTravelService
     private readonly IPluginLog log;
     private HuntTravelTarget? pending;
     private DateTime pendingUntil;
+    private const uint LabyrinthosTerritory = 956;
+    private const uint OldSharlayanTerritory = 962;
+    private HuntTravelTarget? labyrinthosFollowUp;
+    private DateTime labyrinthosFollowUpUntil;
+    private DateTime labyrinthosCommandAt;
+    private bool labyrinthosSeenOldSharlayan;
+    private string? labyrinthosAethernetName;
 
     public HuntTravelService(LifestreamIpc lifestream, AetheryteLinkIpc aetheryte, IPluginLog log)
     {
@@ -126,6 +135,7 @@ public sealed class HuntTravelService
     public bool TravelTo(string currentWorld, HuntTravelTarget target, out string message)
     {
         this.pending = null;
+        this.labyrinthosFollowUp = null;
         if (Plugin.IsInDuty())
         {
             message = "当前在副本中，已禁用 Lifestream 传送。";
@@ -141,7 +151,10 @@ public sealed class HuntTravelService
         if (string.Equals(currentWorld, target.WorldName, StringComparison.Ordinal))
         {
             if (this.aetheryte.TryTeleport(target, out message))
+            {
+                this.BeginLabyrinthosFollowUp(target);
                 return true;
+            }
             // Graceful fallback when AetheryteLinkInChat is not installed: old Lifestream territory teleport.
             return this.lifestream.TryTravel(currentWorld, target.WorldName, target.TerritoryName, out message);
         }
@@ -165,30 +178,141 @@ public sealed class HuntTravelService
     /// <summary>Call every framework update after the player's current world was refreshed.</summary>
     public void Update()
     {
-        if (this.pending is not HuntTravelTarget target)
-            return;
-        if (DateTime.UtcNow > this.pendingUntil)
+        if (this.pending is HuntTravelTarget target)
         {
-            this.pending = null;
-            this.log.Warning("[我不是猎神] 等待跨服到达超时，已取消后续最近以太之晶传送");
+            if (DateTime.UtcNow > this.pendingUntil)
+            {
+                this.pending = null;
+                this.log.Warning("[我不是猎神] 等待跨服到达超时，已取消后续最近以太之晶传送");
+            }
+            else
+            {
+                try
+                {
+                    if (!Plugin.PlayerState.IsLoaded) return;
+                    var currentWorld = Plugin.PlayerState.CurrentWorld.Value.Name.ToString();
+                    if (!string.Equals(currentWorld, target.WorldName, StringComparison.Ordinal)) return;
+
+                    this.pending = null;
+                    if (this.aetheryte.TryTeleport(target, out var message))
+                    {
+                        this.BeginLabyrinthosFollowUp(target);
+                        this.log.Information("[我不是猎神] 已跨服到 {World}，{Message}", target.WorldName, message);
+                    }
+                    else
+                    {
+                        this.log.Warning("[我不是猎神] 已跨服到 {World}，但最近以太之晶传送未发起：{Message}", target.WorldName, message);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    this.log.Debug(ex, "[我不是猎神] 等待跨服到达时出错");
+                }
+            }
+        }
+        this.UpdateLabyrinthosFollowUp();
+    }
+
+    /// <summary>
+    /// AetheryteLinkInChat's route for some Labyrinthos points goes to Old Sharlayan first, but its
+    /// aethernet node to Hall of Artifice is flagged invisible and therefore never executed.
+    /// After that solver finishes in Old Sharlayan, complete the trip with Lifestream's aethernet
+    /// command. Direct routes which reach Labyrinthos are left untouched.
+    /// </summary>
+    private void BeginLabyrinthosFollowUp(HuntTravelTarget target)
+    {
+        this.labyrinthosFollowUp = null;
+        if (target.TerritoryTypeId != LabyrinthosTerritory) return;
+
+        this.labyrinthosFollowUp = target;
+        this.labyrinthosFollowUpUntil = DateTime.UtcNow.AddSeconds(30);
+        this.labyrinthosSeenOldSharlayan = false;
+        try
+        {
+            if (Plugin.PlayerState.IsLoaded && Plugin.ClientState.TerritoryType == OldSharlayanTerritory)
+            {
+                this.labyrinthosSeenOldSharlayan = true;
+                this.labyrinthosCommandAt = DateTime.UtcNow.AddSeconds(6);
+            }
+        }
+        catch (Exception ex)
+        {
+            this.log.Debug(ex, "[我不是猎神] 读取迷津补全传送初始位置失败");
+        }
+    }
+
+    private void UpdateLabyrinthosFollowUp()
+    {
+        if (this.labyrinthosFollowUp is not HuntTravelTarget target) return;
+        if (DateTime.UtcNow > this.labyrinthosFollowUpUntil)
+        {
+            this.labyrinthosFollowUp = null;
+            this.log.Debug("[我不是猎神] 迷津小水晶补全传送等待超时，已取消");
             return;
         }
 
         try
         {
             if (!Plugin.PlayerState.IsLoaded) return;
-            var currentWorld = Plugin.PlayerState.CurrentWorld.Value.Name.ToString();
-            if (!string.Equals(currentWorld, target.WorldName, StringComparison.Ordinal)) return;
+            var territory = Plugin.ClientState.TerritoryType;
+            if (territory == target.TerritoryTypeId)
+            {
+                this.labyrinthosFollowUp = null;
+                return;
+            }
+            if (territory != OldSharlayanTerritory) return;
+            if (!this.labyrinthosSeenOldSharlayan)
+            {
+                this.labyrinthosSeenOldSharlayan = true;
+                this.labyrinthosCommandAt = DateTime.UtcNow.AddSeconds(2);
+                this.log.Debug("[我不是猎神] 已抵达旧萨雷安，准备补走迷津小水晶");
+                return;
+            }
+            if (DateTime.UtcNow < this.labyrinthosCommandAt) return;
+            if (Plugin.Condition.Any(ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51)) return;
+            if (this.lifestream.IsBusy()) return;
 
-            this.pending = null;
-            if (this.aetheryte.TryTeleport(target, out var message))
-                this.log.Information("[我不是猎神] 已跨服到 {World}，{Message}", target.WorldName, message);
+            var name = this.ResolveLabyrinthosAethernetName();
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                this.labyrinthosFollowUp = null;
+                this.log.Warning("[我不是猎神] 找不到迷津的旧萨雷安小水晶名称，无法补全传送");
+                return;
+            }
+
+            this.labyrinthosFollowUp = null;
+            if (this.lifestream.TryExecuteCommand("li " + name, out var message))
+                this.log.Information("[我不是猎神] 已到达旧萨雷安，{Message}（迷津方向的以太之晶）", message);
             else
-                this.log.Warning("[我不是猎神] 已跨服到 {World}，但最近以太之晶传送未发起：{Message}", target.WorldName, message);
+                this.log.Warning("[我不是猎神] 补走迷津小水晶失败：{Message}", message);
         }
         catch (Exception ex)
         {
-            this.log.Debug(ex, "[我不是猎神] 等待跨服到达时出错");
+            this.log.Debug(ex, "[我不是猎神] 迷津小水晶补全传送出错");
         }
+    }
+
+    private string? ResolveLabyrinthosAethernetName()
+    {
+        if (!string.IsNullOrWhiteSpace(this.labyrinthosAethernetName))
+            return this.labyrinthosAethernetName;
+        try
+        {
+            var sheet = Plugin.DataManager.GetExcelSheet<Aetheryte>();
+            foreach (var row in sheet)
+            {
+                if (row.Territory.RowId != LabyrinthosTerritory) continue;
+                if (row.AethernetGroup == 0 || row.IsAetheryte || !row.Invisible) continue;
+                var name = row.AethernetName.Value.Name.ToString().Trim();
+                if (string.IsNullOrWhiteSpace(name)) continue;
+                this.labyrinthosAethernetName = name;
+                return name;
+            }
+        }
+        catch (Exception ex)
+        {
+            this.log.Debug(ex, "[我不是猎神] 读取迷津小水晶名称出错");
+        }
+        return null;
     }
 }

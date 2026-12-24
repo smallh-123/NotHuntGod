@@ -126,6 +126,16 @@ public sealed class HuntController
         this.config = config;
         this.MyWorld = worlds.All.FirstOrDefault(w => w.Id == DefaultWorldId) ?? worlds.All[0];
         this.Load();
+        this.LiveRanks.Clear();
+        foreach (var rank in this.config.LiveRanks ?? []) this.LiveRanks.Add(rank);
+        this.LiveDcs.Clear();
+        foreach (var dc in this.config.LiveDcs ?? []) this.LiveDcs.Add(dc);
+        this.LiveVersions.Clear();
+        foreach (var version in this.config.LiveVersions ?? []) this.LiveVersions.Add(version);
+        this.LiveSearch = this.config.LiveSearch ?? string.Empty;
+        this.Search = this.config.CodexSearch ?? string.Empty;
+        this.Filter = this.config.CodexFilter is "ready" or "wait" or "blocked" or "inactive" ? this.config.CodexFilter : "all";
+        this.lastFilterSignature = this.FilterSignature();
     }
 
     public List<HuntEntry> Hunts { get; private set; } = [];
@@ -161,11 +171,23 @@ public sealed class HuntController
     public HashSet<string> LiveDcs { get; } = new(StringComparer.Ordinal);
     public HashSet<string> LiveVersions { get; } = new(StringComparer.Ordinal);
     public string LiveSearch { get; set; } = string.Empty;
+    public string MainViewMode
+    {
+        get => this.config.MainViewMode == "codex" ? "codex" : "live";
+        set
+        {
+            var normalized = value == "codex" ? "codex" : "live";
+            if (this.config.MainViewMode == normalized) return;
+            this.config.MainViewMode = normalized;
+            this.config.Save();
+        }
+    }
     public string? SelectedId { get; set; }
     public bool CrossDcAllowed { get; set; }
     public HashSet<string> Collapsed { get; } = ["blocked", "inactive"];
     public DateTimeOffset LastSync { get; private set; } = DateTimeOffset.Now;
     public string? LoadError { get; private set; }
+    private string lastFilterSignature = string.Empty;
 
     public bool SetCurrentWorldByName(string? name)
     {
@@ -324,7 +346,7 @@ public sealed class HuntController
 
     private static ReachResult InactiveResult() => new(ReachKind.Inactive, ReachGroup.Inactive,
         "暂无情报", "等待目击", null,
-        "本轮实时快照还没有这只 S 级的存活目击。它仍保留在全量 47 只 S 级图鉴里；收到新目击后会按当前角色所在服务器重新判定。");
+        "本轮实时快照还没有这只 S 级的存活目击。它仍保留在全量 47 只 S怪图鉴里；收到新目击后会按当前角色所在服务器重新判定。");
 
     private ReachResult EvaluateLive(string world, string dc, double age, int hp)
     {
@@ -571,6 +593,30 @@ public sealed class HuntController
         this.Sort = ValidSort(sort);
         this.config.SortMode = this.Sort;
         this.config.Save();
+    }
+
+    private string FilterSignature() =>
+        string.Join(",", this.LiveRanks.OrderBy(value => value, StringComparer.Ordinal)) + "|" +
+        string.Join(",", this.LiveDcs.OrderBy(value => value, StringComparer.Ordinal)) + "|" +
+        string.Join(",", this.LiveVersions.OrderBy(value => value, StringComparer.Ordinal)) + "|" +
+        this.LiveSearch + "|" + this.Search + "|" + this.Filter;
+
+    /// <summary>
+    /// Persist the live/codex filter buttons after a change. Called cheaply every framework
+    /// update; the configuration is only written when the combined signature actually changes.
+    /// </summary>
+    public void PersistFilterStateIfChanged()
+    {
+        var signature = this.FilterSignature();
+        if (signature == this.lastFilterSignature) return;
+        this.config.LiveRanks = this.LiveRanks.OrderBy(value => value, StringComparer.Ordinal).ToList();
+        this.config.LiveDcs = this.LiveDcs.OrderBy(value => value, StringComparer.Ordinal).ToList();
+        this.config.LiveVersions = this.LiveVersions.OrderBy(value => value, StringComparer.Ordinal).ToList();
+        this.config.LiveSearch = this.LiveSearch;
+        this.config.CodexSearch = this.Search;
+        this.config.CodexFilter = this.Filter;
+        this.config.Save();
+        this.lastFilterSignature = signature;
     }
 
     public bool CanCollapse(ReachGroup group)
