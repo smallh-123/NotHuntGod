@@ -3,7 +3,7 @@
     "Author": "smallh-123",
     "Name": "我不是猎神",
     "InternalName": "NotHuntGod",
-    "AssemblyVersion": "0.1.19.0",
+    "AssemblyVersion": "0.2.0.0",
     "Description": "逆转时间，重启狩猎。读取 Garland Nest 公开实时快照的 FFXIV 国服狩猎插件：实时狩猎列表、S怪图鉴、SS / SS 小怪、可去判定、成就监控、精简小窗、一键招募与 Lifestream 传送。",
     "ApplicableVersion": "any",
     "Tags": [
@@ -21,18 +21,18 @@
     "LoadPriority": 0,
     "Punchline": "逆转时间，重启狩猎",
     "AcceptsFeedback": true,
-    "Changelog": "1.修复了部分跨服问题\n2.新增一键招募功能及相关设置\n3.新增windows通知相关设置\n4.新增死亡从天而降专属彩蛋\n5.调整部分ui及插件文字内容",
+    "Changelog": "1.新增前置插件检测：设置「关于」页显示 Lifestream 与 AetheryteLinkInChat 的安装 / 启用状态和版本\n2.主界面移除顶栏「出发条件」弹窗，跨大区开关仍在设置「出发条件」页\n3.主界面和精简窗的收藏成就改为逐条显示\n4.版本号更新为 0.2.00",
     "RepoUrl": "https://github.com/smallh-123/NotHuntGod",
     "IconUrl": "https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/icon/icon-512.png",
     "ImageUrls": [
       "https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/%E9%A2%84%E8%A7%88.png"
     ],
-    "DownloadLinkInstall": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.1.19/NotHuntGod-0.1.19.zip",
-    "DownloadLinkUpdate": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.1.19/NotHuntGod-0.1.19.zip",
-    "DownloadLinkTesting": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.1.19/NotHuntGod-0.1.19.zip",
+    "DownloadLinkInstall": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.2.00/NotHuntGod-0.2.00.zip",
+    "DownloadLinkUpdate": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.2.00/NotHuntGod-0.2.00.zip",
+    "DownloadLinkTesting": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.2.00/NotHuntGod-0.2.00.zip",
     "IsHide": false,
     "IsTestingExclusive": false,
     "DownloadCount": 0,
-    "LastUpdate": 1798100552
+    "LastUpdate": 1798115280
   }
 ]
