@@ -7,7 +7,6 @@ static void Check(bool condition, string message)
     Console.WriteLine("ok - " + message);
 }
 
-var liveFlag = args.Contains("--live", StringComparer.OrdinalIgnoreCase);
 var root = args.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal)) ?? FindRepoRoot();
 var dataPath = Path.Combine(root, "plugin", "NotHuntGod", "Data", "hunts.json");
 var worldsPath = Path.Combine(root, "plugin", "NotHuntGod", "Data", "worlds.json");
@@ -101,8 +100,8 @@ var reports = new List<LiveSighting>
     S(2953, 1081, 10),                                   // 雷德罗巨蛇 · same world · ready
     S(2954, 1174, 20),                                   // 乌尔伽鲁 · same DC · ready
     S(2955, 1170, 20),                                   // 夺心魔 · other DC · blocked while cross-DC is off
-    S(2956, 1044, 100),                                  // 千竿口花希达 · same DC but stale · wait
-    S(2957, 1081, 100),                                  // 虚无探索者 · stale same-world report...
+    S(2956, 1044, HuntController.SameFreshSeconds + 1, firstSeenAge: HuntController.SameFreshSeconds + 60), // 千竿口花希达 · same DC but stale
+    S(2957, 1081, HuntController.SameFreshSeconds + 1, firstSeenAge: HuntController.SameFreshSeconds + 60), // 虚无探索者 · stale same-world report...
     S(2957, 1174, 20),                                   // ...and fresh same-DC report: primary should prefer the fresh one
     S(2958, 1081, 20, progress: 47, firstSeenAge: 30),   // 布隆特斯 · pulled HP 47% · ready same world
     S(2959, 1186, 20),                                   // 巴拉乌尔 · other DC · blocked while cross-DC is off
@@ -248,7 +247,7 @@ var persistedConfig = new Configuration
     LiveRanks = ["S", "A"],
     LiveVersions = ["7.0", "2.0"],
     LiveSearch = "test",
-    CodexFilter = "ready",
+    CodexFilter = "blocked",
     CodexSearch = "codex-test",
     MainViewMode = "codex",
 };
@@ -256,7 +255,7 @@ var restoredController = new HuntController(dataPath, worlds, mobs, persistedCon
 Check(restoredController.LiveRanks.SetEquals(["S", "A"]) &&
       restoredController.LiveVersions.SetEquals(["7.0", "2.0"]) &&
       restoredController.LiveSearch == "test" &&
-      restoredController.Filter == "ready" &&
+      restoredController.Filter == "blocked" &&
       restoredController.Search == "codex-test" &&
       restoredController.MainViewMode == "codex",
     "filter buttons, search text and main view mode survive a plugin restart from saved configuration");
@@ -271,18 +270,100 @@ catch (Exception ex)
     throw new InvalidOperationException("empty snapshot should parse", ex);
 }
 
-Console.WriteLine("PREFLIGHT OK");
-
-if (liveFlag)
 {
-    using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-    http.DefaultRequestHeaders.UserAgent.ParseAdd("NotHuntGod/0.2.01");
-    var json = http.GetStringAsync(LiveHuntClient.SnapshotEndpoint).GetAwaiter().GetResult();
-    var live = LiveSnapshotParser.Parse(json, worlds, DateTimeOffset.UtcNow);
-    Console.WriteLine($"LIVE OK - Garland Nest snapshot parsed: {live.Sightings.Count} live rows ({live.Sightings.Count(s => s.Rank == "S")} S-rank), serverNow={live.ServerNow:O}");
-    foreach (var sighting in live.Sightings.Take(12))
-    {
-        var age = Math.Max(0, (DateTimeOffset.UtcNow - sighting.LastUpdated).TotalSeconds);
-        Console.WriteLine($"  {sighting.Rank} rawId={sighting.RawId} {sighting.Name} @ {sighting.WorldName} · {sighting.World?.Dc} · X {sighting.X:0.0} Y {sighting.Y:0.0} · HP {sighting.Progress}% · {age:0}s");
-    }
+    var omniSnapshot = OmniHuntJson.ParseSnapshot("""
+        {
+          "apiVersion": 1, "revision": 42, "serverTime": 1700000000,
+          "records": [
+            {"worldID":1081,"territoryID":148,"instanceID":0,"nameID":2953,"rank":3,
+             "markKind":"s","phase":"Alive","actorID":1234,"posX":1.0,"posY":2.0,"posZ":3.0,
+             "currentHP":50,"maxHP":100,"nearbyPlayers":4,"firstSeenAt":1699999900,
+             "lastSeenAt":1699999990,"updatedAt":1699999990},
+            {"world_id":1081,"territory_id":148,"instance_id":2,"name_id":2936,"rank":2,
+             "mark_kind":"a","phase":"Alive","pos_x":4.0,"pos_y":5.0,"pos_z":6.0,
+             "current_hp":80,"max_hp":100,"first_seen_at":1699999800,"last_seen_at":1699999991,
+             "updated_at":1699999991},
+            {"worldID":1081,"territoryID":817,"nameID":8915,"rank":3,"markKind":"ss",
+             "phase":"Alive","posX":4.0,"posY":5.0,"posZ":6.0,"currentHP":90,"maxHP":100,
+             "firstSeenAt":1699999700,"lastSeenAt":1699999992,"updatedAt":1699999992},
+            {"worldID":1081,"territoryID":813,"nameID":8916,"rank":1,"markKind":"ss_minion",
+             "phase":"Cooldown","posX":4.0,"posY":5.0,"posZ":6.0,"currentHP":0,"maxHP":100,
+             "firstSeenAt":1699999600,"lastSeenAt":1699999980,"killedAt":1699999985,
+             "updatedAt":1699999985},
+            {"worldID":1081,"territoryID":152,"nameID":2954,"rank":3,"markKind":"s",
+             "phase":"Cooldown","updatedAt":1699999970}
+          ]
+        }
+        """);
+    Check(omniSnapshot.Available && omniSnapshot.Revision == 42 && omniSnapshot.Records.Count == 5,
+        "Omni Hunt IPC snapshot accepts camelCase and snake_case records");
+    var omniSightings = omniSnapshot.Records.Select(record =>
+            OmniHuntMapping.ToLiveSighting(record, worlds, mobs, (_, _) => new System.Numerics.Vector2(1.5f, 2.5f),
+                omniSnapshot.ServerTime))
+        .Where(s => s is not null).Cast<LiveSighting>().ToList();
+    var omniAlive = omniSightings.Where(s => !s.IsFinished).ToList();
+    Check(omniAlive.Count == 3 && omniAlive.All(s => s.Rank is "S" or "A" or "SS"),
+        "Omni snapshot maps alive S/A/SS marks into the existing live-sighting model");
+    var omniS = omniAlive.Single(s => s.RawId == 2953 && s.Rank == "S");
+    Check(omniS.Progress == 50 && omniS.X == 1.5f && omniS.Y == 2.5f && omniS.TerritoryId == 148 &&
+          omniS.World?.Id == 1081 && omniS.Instance == "" && omniS.FirstSeenAtMs == 1699999900000 &&
+          omniS.WorldX == 1f && omniS.WorldY == 2f && omniS.WorldZ == 3f,
+        "Omni snapshot maps HP, world coordinates, first-seen time and instance into LiveSighting");
+    Check(!OmniHuntPolicy.IsMissingKillExpired(omniS, DateTimeOffset.FromUnixTimeSeconds(1700000000)) &&
+          OmniHuntPolicy.IsMissingKillExpired(omniS, DateTimeOffset.FromUnixTimeSeconds(1700001700)),
+        "alive sightings are removed from the list after 30 minutes without kill information");
+    var omniKilled = omniSightings.Single(s => s.RawId == 8916);
+    Check(omniKilled.Rank == "SSMinion" && omniKilled.IsFinished && omniKilled.EndedReason == "killed" &&
+          omniKilled.EndedAtMs == 1699999985000,
+        "Omni snapshot keeps finished SS-minion records as recent rows with kill reason");
+    var omniEvent = OmniHuntJson.ParseEvent("""
+        {"apiVersion":1,"seq":7,"revision":43,"eventKind":"killed","markKind":"s",
+         "worldID":1081,"territoryID":152,"instanceID":0,"nameID":2954,"rank":3,
+         "phase":"cooldown","killedAt":1700000001,"updatedAt":1700000001}
+        """);
+    Check(omniEvent.EventKind == "killed" && omniEvent.Seq == 7 && omniEvent.Record.NameId == 2954,
+        "Omni Hunt event JSON exposes the killed event and target mark");
 }
+Console.WriteLine("ok - Omni Hunt IPC snapshot/event models map to the existing live data model");
+
+{
+    Check(HuntController.SameFreshSeconds == 300 && HuntController.DcFreshSeconds == 300 &&
+          HuntController.XdcFreshSeconds == 300,
+        "information-old thresholds are extended to five minutes for same-world and cross-server reports");
+
+    var sPoint = new System.Numerics.Vector3(100f, 10f, 100f);
+    var nearbyPlayers = new List<System.Numerics.Vector3>
+    {
+        new(130f, 10f, 100f), // inside 60 m: never a target or anchor
+        new(160f, 10f, 100f), // dense crowd: four players within 8 m
+        new(161f, 10f, 100f),
+        new(161f, 10f, 101f),
+        new(162f, 10f, 99f),
+        new(200f, 10f, 100f), // lone player
+        new(300f, 10f, 100f), // outside the 150 m crowd scan
+    };
+    var anchor = HuntNavexPositioning.FindDenseAnchor(sPoint, nearbyPlayers);
+    Check(anchor is { } anchorPoint &&
+          System.Numerics.Vector3.Distance(anchorPoint, sPoint) >= 60f &&
+          new[] { 160f, 161f, 162f }.Any(x => MathF.Abs(anchorPoint.X - x) <= 1f),
+        "Navex crowd search ignores players within 60 m and picks an anchor from the densest nearby group");
+
+    var crowdSpot = HuntNavexPositioning.ChooseCrowdSpot(sPoint, nearbyPlayers, p => p, out var crowdDetail);
+    Check(crowdSpot is { } crowdVector &&
+          System.Numerics.Vector3.Distance(crowdVector, sPoint) >= 60f &&
+          nearbyPlayers.All(p => System.Numerics.Vector3.Distance(crowdVector, p) >= 1f) &&
+          crowdDetail.Contains("XYZ"),
+        "crowd landing point is at least 60 m from the S-rank and XYZ-offset away from other players");
+
+    var noCrowd = Array.Empty<System.Numerics.Vector3>();
+    var simpleSpot = HuntNavexPositioning.ChooseSimpleSafeSpot(sPoint,
+        new System.Numerics.Vector3(110f, 10f, 100f), noCrowd, p => p);
+    Check(simpleSpot is { } simpleVector && System.Numerics.Vector3.Distance(simpleVector, sPoint) >= 60f,
+        "plain Navex nearby target falls back to a safe point at least 60 m from the S-rank");
+    Check(!HuntNavexPositioning.IsValidLandingPoint(sPoint + new System.Numerics.Vector3(59.9f, 0f, 0f),
+            sPoint, noCrowd),
+        "Navex safety policy rejects landing points closer than 60 m to the S-rank");
+}
+Console.WriteLine("ok - Navex safe positioning keeps a 60 m S-rank clearance and avoids player overlap");
+
+Console.WriteLine("PREFLIGHT OK");

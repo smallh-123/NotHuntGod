@@ -6,32 +6,16 @@
   "compilationOptions": {},
   "targets": {
     ".NETCoreApp,Version=v10.0": {
-      "NotHuntGod/0.2.01": {
-        "dependencies": {
-          "MQTTnet": "4.2.1.781"
-        },
+      "NotHuntGod/0.4.00": {
         "runtime": {
           "NotHuntGod.dll": {}
-        }
-      },
-      "MQTTnet/4.2.1.781": {
-        "runtime": {
-          "MQTTnet.dll": {
-            "assemblyVersion": "4.2.1.781",
-            "fileVersion": "4.2.1.781"
-          }
         }
       }
     }
   },
   "libraries": {
-    "NotHuntGod/0.2.01": {
+    "NotHuntGod/0.4.00": {
       "type": "project",
-      "serviceable": false,
-      "sha512": ""
-    },
-    "MQTTnet/4.2.1.781": {
-      "type": "reference",
       "serviceable": false,
       "sha512": ""
     }

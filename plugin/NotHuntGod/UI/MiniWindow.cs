@@ -6,7 +6,7 @@ namespace NotHuntGod.UI;
 
 /// <summary>
 /// 精简模式：一个真正的小窗。隐藏主窗口的搜索、筛选、导航、设置等按钮，
-/// 只留 S 可去摘要 + 符合主界面当前筛选的存活目击列表。筛选在共享的
+/// 只留 S 存活摘要 + 符合主界面当前筛选的存活目击列表。筛选在共享的
 /// HuntController 里，所以主界面设置的等阶 / 原大区 / 版本 / 搜索在这里继续生效。
 /// </summary>
 public sealed class MiniWindow : Window
@@ -92,6 +92,17 @@ public sealed class MiniWindow : Window
             Plugin.Recruit.Begin(out var recruitMessage);
             Plugin.ChatGui.Print("[我不是猎神] " + recruitMessage);
         }
+        if (Plugin.PartyLeave.ButtonVisible)
+        {
+            ImGui.SameLine();
+            if (ImGui.SmallButton("一键退队##nhg_mini_leave"))
+            {
+                Plugin.PartyLeave.Begin(out var leaveMessage);
+                Plugin.ChatGui.Print("[我不是猎神] " + leaveMessage);
+            }
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip("立刻退出当前队伍（不会解散队伍）。队长正在招募时会先结束招募再退队。");
+        }
         ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX() + 12f, ImGui.GetWindowWidth() - 72f));
         if (ImGui.SmallButton("主界面##nhg_mini_main"))
             this.openMain();
@@ -105,7 +116,7 @@ public sealed class MiniWindow : Window
             ImGui.PopStyleColor();
         }
 
-        ImGui.TextColored(Theme.GoldSoft, $"S 可去 {ready} · 待确认 {wait}");
+        ImGui.TextColored(Theme.GoldSoft, $"S 存活 {ready + wait}");
         var filter = this.DescribeFilters();
         var updated = status.LastSuccess is DateTimeOffset last
             ? last.ToLocalTime().ToString("HH:mm:ss")
@@ -148,7 +159,7 @@ public sealed class MiniWindow : Window
     {
         var rows = this.controller.FilterMiniSightings();
 
-        // S 级优先，再按可去 / 待确认；去不了的 S 类不在精简窗显示。同组内最新上报在前。
+        // S 级优先，再按存活；去不了的 S 类不在精简窗显示。同组内最新上报在前。
         return rows
             .OrderBy(s => HuntController.IsSClassRank(s.Rank) ? (int)this.controller.ReachSighting(s).Group : 10)
             .ThenByDescending(s => s.LastUpdatedMs)
@@ -173,7 +184,7 @@ public sealed class MiniWindow : Window
             ? "本轮平台没有存活目击"
             : "没有符合当前筛选的存活目击");
         if (this.controller.AllLiveSightings.Count == 0)
-            ImGui.TextWrapped("数据每 5 秒自动刷新。");
+            ImGui.TextWrapped("数据来自 Omni 狩猎播报，事件推送后自动更新。");
         if (ImGui.Button("回主界面##nhg_mini_empty_main"))
             this.openMain();
     }

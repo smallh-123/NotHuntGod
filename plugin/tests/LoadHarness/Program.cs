@@ -1,10 +1,11 @@
 using System.Reflection;
 using Dalamud.Game.Command;
 using Dalamud.Game.Text;
+using Dalamud.Game.ClientState.Objects.SubKinds;
+using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Interface;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
-using MQTTnet.Client;
 
 // Minimal out-of-game load harness: inject DispatchProxy stubs into the
 // [PluginService] static properties, really call Plugin(), then Dispose().
@@ -68,6 +69,7 @@ var unlockState = Stub.Create<IUnlockState>();
 var clientState = Stub.Create<IClientState>();
 var dataManager = Stub.Create<IDataManager>();
 var gameGui = Stub.Create<IGameGui>();
+var partyList = Stub.Create<IPartyList>();
 var objectTable = Stub.Create<IObjectTable>();
 var framework = Stub.Create<IFramework>();
 Delegate? frameworkUpdateHandler = null;
@@ -89,6 +91,7 @@ var uiBuilder = Stub.Create<IUiBuilder>();
 var pluginInterface = Stub.Create<IDalamudPluginInterface>();
 var ipcActions = new List<(string Name, object?[]? Args)>();
 var ipcFuncResults = new Dictionary<string, bool>(StringComparer.Ordinal);
+var ipcFuncHandlers = new Dictionary<string, Func<object?[]?, object?>>(StringComparer.Ordinal);
 ((Stub)(object)pluginInterface).Custom = (method, methodArgs) =>
 {
     switch (method.Name)
@@ -115,6 +118,8 @@ var ipcFuncResults = new Dictionary<string, bool>(StringComparer.Ordinal);
             if (subMethod.Name == "InvokeFunc")
             {
                 ipcActions.Add((ipcName, subArgs));
+                if (ipcFuncHandlers.TryGetValue(ipcName, out var handler))
+                    return (true, handler(subArgs));
                 return (true, (object?)(ipcFuncResults.TryGetValue(ipcName, out var result) && result));
             }
             return (false, null);
@@ -138,6 +143,7 @@ var services = new Dictionary<string, object>
     ["IClientState"] = clientState,
     ["IDataManager"] = dataManager,
     ["IGameGui"] = gameGui,
+    ["IPartyList"] = partyList,
     ["IObjectTable"] = objectTable,
     ["IFramework"] = framework,
 };
@@ -167,6 +173,12 @@ try
             throw new InvalidOperationException(windowName + " was not created");
     }
     Console.WriteLine("ok - MainWindow, MiniWindow and Settings were constructed");
+    if (pluginType.GetProperty("PartyLeave", BindingFlags.Public | BindingFlags.Static)!.GetValue(null) is null)
+        throw new InvalidOperationException("one-click party leave service was not created");
+    var pluginConfig = pluginType.GetProperty("Config")!.GetValue(plugin)!;
+    if (pluginConfig.GetType().GetProperty("HuntLeavePartyEnabled")!.GetValue(pluginConfig) is not true)
+        throw new InvalidOperationException("one-click party leave button should default to visible");
+    Console.WriteLine("ok - one-click party leave service exists and the visibility switch defaults on");
     var miniWindow = pluginType.GetProperty("MiniWindow")!.GetValue(plugin)!;
     var miniWindowName = (string)miniWindow.GetType().GetProperty("WindowName")!.GetValue(miniWindow)!;
     if (miniWindowName.Contains("精简", StringComparison.Ordinal))
@@ -187,37 +199,19 @@ try
     var dependencyResult = (System.Collections.IList)dependencyType.GetMethod("Evaluate")!
         .Invoke(null, new object?[] { new List<IExposedPlugin> { exposedStub } })!;
     var dependencyFound = false;
+    var dependencyListsOmni = false;
+    var dependencyListsNavex = false;
     foreach (var status in dependencyResult)
     {
         var internalName = (string)status.GetType().GetProperty("InternalName")!.GetValue(status)!;
         var state = status.GetType().GetProperty("State")!.GetValue(status)!.ToString();
         if (internalName == "Lifestream") dependencyFound = state == "Enabled";
         if (internalName == "AetheryteLinkInChat") dependencyFound &= state == "Missing";
+        if (internalName == "OmniToolbox") dependencyListsOmni = state == "Missing";
+        if (internalName == "Navex") dependencyListsNavex = state == "Missing";
     }
-    if (!dependencyFound) throw new InvalidOperationException("prerequisite plugin status detection failed");
+    if (!dependencyFound || !dependencyListsOmni || !dependencyListsNavex) throw new InvalidOperationException("prerequisite plugin status detection failed");
     Console.WriteLine("ok - About prerequisite plugin detection (Lifestream enabled, AetheryteLinkInChat missing)");
-    var weaverType = assembly.GetType("NotHuntGod.SilverDasherWeaver")!;
-    var judge = (string)weaverType.GetMethod("Judge", BindingFlags.Public | BindingFlags.Static)!.Invoke(null, null)!;
-    var weave = (string)weaverType.GetMethod("Weave", BindingFlags.Public | BindingFlags.Static)!
-        .Invoke(null, new object[] { "abc", "xyz" })!;
-    var seal = (string)weaverType.GetMethod("Seal", BindingFlags.Public | BindingFlags.Static)!
-        .Invoke(null, new object[] { "abc", "xyz" })!;
-    if (judge.Length != 32 || weave != "2t7c" ||
-        seal != "WllcallrW1laWGlcWVtqW2laWlxqaWlbWGpraVpraVw=")
-        throw new InvalidOperationException("SilverDasher Weaver wrapper did not match its known vectors");
-    Console.WriteLine("ok - SilverDasher.Weaver loads beside the plugin and produces expected Weave/Seal vectors");
-    var reportProtocol = assembly.GetType("NotHuntGod.HuntReportProtocol")!;
-    var huntJson = (string)reportProtocol.GetMethod("BuildHuntMessage")!.Invoke(null,
-        new object[] { 8653, 100, 816u, 0u, 1170u, 1234, 5678, 42u, 1700000000L })!;
-    using (var reportDocument = System.Text.Json.JsonDocument.Parse(huntJson))
-    {
-        var root = reportDocument.RootElement;
-        if (root.GetProperty("t").GetString() != "hunt" || root.GetProperty("hp").GetInt32() != 100 ||
-            root.GetProperty("c").GetProperty("x").GetInt32() != 1234 || root.GetProperty("a").GetUInt32() != 42 ||
-            root.GetProperty("v").GetInt32() != 0x00070001)
-            throw new InvalidOperationException("SilverDasher hunt report JSON fields are wrong: " + huntJson);
-    }
-    Console.WriteLine("ok - SilverDasher hunt report JSON matches the wire fields");
     var achievementService = pluginType.GetProperty("Achievements", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)
                               ?? throw new InvalidOperationException("Plugin.Achievements was not initialized");
     var achievementList = (System.Collections.ICollection)achievementService.GetType().GetProperty("All")!.GetValue(achievementService)!;
@@ -454,6 +448,103 @@ try
     ((Stub)(object)playerState).Custom = previousPlayerCustom;
     ((Stub)(object)clientState).Custom = previousClientCustom;
 
+    // Navex linkage: when "寻路到附近" is enabled, a successful same-world teleport
+    // only arms the follow-up. Once the between-areas transition finishes, the service
+    // picks a point >= 60 m from the S-rank and calls Navex.Move.To (Hybrid).
+    var navexConfig = pluginType.GetProperty("Config")!.GetValue(plugin)!;
+    var pathToNearbyProperty = navexConfig.GetType().GetProperty("HuntNavexPathToNearbyEnabled")!;
+    var oldPathToNearby = (bool)pathToNearbyProperty.GetValue(navexConfig)!;
+    pathToNearbyProperty.SetValue(navexConfig, true);
+
+    var oldObjectTableCustom = ((Stub)(object)objectTable).Custom;
+    var oldPlayerStateCustomForNavex = ((Stub)(object)playerState).Custom;
+    var oldClientStateCustomForNavex = ((Stub)(object)clientState).Custom;
+    var oldConditionCustomForNavex = ((Stub)(object)condition).Custom;
+    var navexLocalPlayer = Stub.Create<IPlayerCharacter>();
+    var navexPlayerPosition = new System.Numerics.Vector3(50f, 10f, 50f);
+    ((Stub)(object)navexLocalPlayer).Custom = (method, _) => method.Name switch
+    {
+        "get_Position" => (true, (object?)navexPlayerPosition),
+        "get_GameObjectId" => (true, (object?)1UL),
+        _ => (false, null),
+    };
+    var navexPlayerObjects = new List<IBattleChara>();
+    ((Stub)(object)objectTable).Custom = (method, _) => method.Name switch
+    {
+        "get_LocalPlayer" => (true, (object?)navexLocalPlayer),
+        "get_PlayerObjects" => (true, (object?)navexPlayerObjects),
+        _ => (false, null),
+    };
+    var betweenAreas = false;
+    ((Stub)(object)condition).Custom = (method, _) =>
+        method.Name == "Any" ? (true, (object?)betweenAreas) : (false, null);
+    ((Stub)(object)playerState).Custom = (method, _) =>
+        method.Name == "get_IsLoaded" ? (true, (object?)true) : (false, null);
+    ((Stub)(object)clientState).Custom = (method, _) =>
+        method.Name == "get_TerritoryType" ? (true, (object?)816u) : (false, null);
+
+    ulong navexCurrentPlan = 0;
+    var navexDestination = new System.Numerics.Vector3();
+    var navexReadyForTest = true;
+    ipcFuncHandlers["Navex.Nav.IsReady"] = _ => navexReadyForTest;
+    ipcFuncHandlers["Navex.Query.Ground.NearestPoint"] = args => args![0];
+    ipcFuncHandlers["Navex.Move.To"] = args =>
+    {
+        navexDestination = (System.Numerics.Vector3)args![0]!;
+        navexCurrentPlan = 42UL;
+        return 42UL;
+    };
+    ipcFuncHandlers["Navex.Move.CurrentPlanID"] = _ => navexCurrentPlan;
+    ipcFuncResults["Divination.AetheryteLinkInChat_Teleport"] = true;
+
+    var navexTarget = MakeTravelTarget("神意之地", 1081u, "伊尔美格", 816u, 494u, 20.1f, 15.2f);
+    var navexTargetType = navexTarget.GetType();
+    navexTargetType.GetProperty("WorldX")!.SetValue(navexTarget, 100f);
+    navexTargetType.GetProperty("WorldY")!.SetValue(navexTarget, 10f);
+    navexTargetType.GetProperty("WorldZ")!.SetValue(navexTarget, 100f);
+
+    ipcActions.Clear();
+    var navexTravelArgs = new object?[] { "神意之地", navexTarget, null };
+    if (!(bool)travelTo.Invoke(travel, navexTravelArgs)!)
+        throw new InvalidOperationException("Navex-enabled same-world TravelTo failed");
+    betweenAreas = true;
+    travel.GetType().GetMethod("Update")!.Invoke(travel, null);
+    if (ipcActions.Any(a => a.Name == "Navex.Move.To"))
+        throw new InvalidOperationException("Navex move started before the teleport transition finished");
+    betweenAreas = false;
+    travel.GetType().GetMethod("Update")!.Invoke(travel, null);
+    var navexMoveCall = ipcActions.LastOrDefault(a => a.Name == "Navex.Move.To");
+    if (navexMoveCall.Name is null || navexMoveCall.Args is not { Length: 3 } navexMoveArgs ||
+        (int)navexMoveArgs[1]! != 0 || MathF.Abs((float)navexMoveArgs[2]!) > 2f)
+        throw new InvalidOperationException("Navex.Move.To was not called in Hybrid mode after arrival");
+    if (System.Numerics.Vector3.Distance(navexDestination, new System.Numerics.Vector3(100f, 10f, 100f)) < 60f)
+        throw new InvalidOperationException("Navex destination was closer than 60 m to the S-rank");
+    Console.WriteLine("ok - Navex follow-up starts only after teleport arrival and picks a >= 60 m safe point");
+
+    ipcActions.Clear();
+    navexCurrentPlan = 0;
+    navexPlayerPosition = navexDestination;
+    travel.GetType().GetMethod("Update")!.Invoke(travel, null);
+    if (!ipcActions.Any(a => a.Name == "Navex.Plan.Release") ||
+        !ipcActions.Any(a => a.Name == "Navex.Move.Stop"))
+        throw new InvalidOperationException("Navex plan was not released after arriving");
+    var navexService = travel.GetType().GetField("navex", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(travel)!;
+    if ((bool)navexService.GetType().GetProperty("HasActiveNavigation")!.GetValue(navexService)!)
+        throw new InvalidOperationException("Navex navigation did not clear after arrival");
+    Console.WriteLine("ok - Navex navigation clears and releases its plan after reaching the safe point");
+
+    pathToNearbyProperty.SetValue(navexConfig, oldPathToNearby);
+    ((Stub)(object)objectTable).Custom = oldObjectTableCustom;
+    ((Stub)(object)playerState).Custom = oldPlayerStateCustomForNavex;
+    ((Stub)(object)clientState).Custom = oldClientStateCustomForNavex;
+    ((Stub)(object)condition).Custom = oldConditionCustomForNavex;
+    foreach (var navexIpcName in new[]
+             {
+                 "Navex.Nav.IsReady", "Navex.Query.Ground.NearestPoint", "Navex.Move.To",
+                 "Navex.Move.CurrentPlanID",
+             })
+        ipcFuncHandlers.Remove(navexIpcName);
+
     var report = Path.Combine(configurationDirectory, "load-report.txt");
     if (!File.Exists(report)) throw new InvalidOperationException("load-report.txt was not written");
     Console.WriteLine("ok - load-report.txt written");
@@ -515,41 +606,6 @@ try
         Console.WriteLine($"ok - all-rank kill history baseline loaded: {seenCount} killed observations seen");
     }
 
-    if (args.Any(a => string.Equals(a, "--report-probe", StringComparison.OrdinalIgnoreCase)))
-    {
-        var probeName = Environment.GetEnvironmentVariable("NHG_REPORT_PROBE_NAME")
-                        ?? throw new InvalidOperationException("set NHG_REPORT_PROBE_NAME for the report probe");
-        var probeWorld = Environment.GetEnvironmentVariable("NHG_REPORT_PROBE_WORLD")
-                         ?? throw new InvalidOperationException("set NHG_REPORT_PROBE_WORLD for the report probe");
-        var probeWorldId = uint.Parse(Environment.GetEnvironmentVariable("NHG_REPORT_PROBE_WORLD_ID")!);
-        var reporting = pluginType.GetProperty("Reporting", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)!;
-        var wake = reporting.GetType().GetMethod("WakeAsync", BindingFlags.Static | BindingFlags.NonPublic)!;
-        var wakeTask = (Task<string?>)wake.Invoke(null, new object[] { probeName, probeWorld, probeWorldId, CancellationToken.None })!;
-        var probeSession = await wakeTask;
-        if (string.IsNullOrEmpty(probeSession) || probeSession.Length != 16)
-            throw new InvalidOperationException("report probe did not receive a session");
-        Console.WriteLine("ok - report wake handshake returned a 16-character session");
-        var probeWeaver = assembly.GetType("NotHuntGod.SilverDasherWeaver")!;
-        var probePassword = (string)probeWeaver.GetMethod("Seal", BindingFlags.Public | BindingFlags.Static)!
-            .Invoke(null, new object[] { probeSession, probeName + probeWorld })!;
-        var probeClient = new MQTTnet.MqttFactory().CreateMqttClient();
-        try
-        {
-            var probeOptions = new MQTTnet.Client.MqttClientOptionsBuilder()
-                .WithCredentials(probeSession, probePassword)
-                .WithTls(t => t.SslProtocol = System.Security.Authentication.SslProtocols.Tls12)
-                .WithWebSocketServer("wss://tree.garlandtools.cn:8084/mqtt")
-                .Build();
-            await probeClient.ConnectAsync(probeOptions);
-            if (!probeClient.IsConnected) throw new InvalidOperationException("report probe MQTT connection failed");
-            Console.WriteLine("ok - SilverDasher MQTT WebSocket accepts the session and derived password");
-            await probeClient.DisconnectAsync();
-        }
-        finally
-        {
-            probeClient.Dispose();
-        }
-    }
 }
 catch (Exception ex)
 {

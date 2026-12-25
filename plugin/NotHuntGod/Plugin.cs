@@ -52,6 +52,9 @@ public sealed class Plugin : IDalamudPlugin
     internal static IGameGui GameGui { get; private set; } = null!;
 
     [PluginService]
+    internal static IPartyList PartyList { get; private set; } = null!;
+
+    [PluginService]
     internal static IObjectTable ObjectTable { get; private set; } = null!;
 
     /// <summary>Optional Lifestream IPC bridge (same-world tp + cross-world TPAndChangeWorld).</summary>
@@ -69,8 +72,8 @@ public sealed class Plugin : IDalamudPlugin
     /// <summary>One-click Party Finder recruitment in the fixed monster-hunt category.</summary>
     public static HuntRecruitService Recruit { get; private set; } = null!;
 
-    /// <summary>Opt-in SilverDasher (银山雀) hunt report sender.</summary>
-    public static HuntReportService Reporting { get; private set; } = null!;
+    /// <summary>One-click leave-party button and its Party Finder cancellation flow.</summary>
+    public static PartyLeaveService PartyLeave { get; private set; } = null!;
 
     private readonly List<string> registeredCommands = [];
     private bool worldReadErrorLogged;
@@ -102,14 +105,15 @@ public sealed class Plugin : IDalamudPlugin
         var mobs = MobCatalog.Load(mobsPath);
 
         this.Controller = new HuntController(dataPath, worlds, mobs, this.Config);
-        this.Live = new LiveHuntClient(worlds, Log);
+        this.Live = new LiveHuntClient(worlds, mobs, PluginInterface, DataManager, Log);
         this.Icons = new HuntIcons(TextureProvider, pluginDirectory);
         Alerts = new HuntAlertService(this.Controller, this.Config, Log);
         Recruit = new HuntRecruitService(this.Config, Log, GameGui);
+        PartyLeave = new PartyLeaveService(this.Config, PartyList, PlayerState, Condition, GameGui, ChatGui, Log);
         Achievements = new HuntAchievementService(Path.Combine(pluginDirectory, "Data", "achievements.json"), this.Config, Log);
         Lifestream = new LifestreamIpc(PluginInterface, Log);
-        Travel = new HuntTravelService(Lifestream, new AetheryteLinkIpc(PluginInterface, Log), Log);
-        Reporting = new HuntReportService(this.Config, ObjectTable, ClientState, PlayerState, mobs, Log, pluginDirectory);
+        var navex = new HuntNavexService(new NavexIpc(PluginInterface, Log), ObjectTable, this.Config, Log);
+        Travel = new HuntTravelService(Lifestream, new AetheryteLinkIpc(PluginInterface, Log), navex, Log);
         var achievementWindow = new AchievementWindow(Achievements);
         this.AchievementsWindow = achievementWindow;
         this.Settings = new SettingsWindow(this.Controller, this.Icons, pluginDirectory, this.Live);
@@ -190,8 +194,9 @@ public sealed class Plugin : IDalamudPlugin
     public void Dispose()
     {
         Framework.Update -= this.OnFrameworkUpdate;
+        Travel.Dispose();
         this.Live.Dispose();
-        Reporting.Dispose();
+        PartyLeave.CancelPending();
         Alerts.Dispose();
 
         PluginInterface.UiBuilder.OpenMainUi -= this.OnOpenMainUi;
@@ -278,7 +283,7 @@ public sealed class Plugin : IDalamudPlugin
             case "refresh":
                 this.Live.RequestRefresh();
                 this.MainWindow.IsOpen = true;
-            ChatGui.Print("[我不是猎神] 已请求刷新实时快照。");
+            ChatGui.Print("[我不是猎神] 已请求 Omni 刷新狩猎快照。");
                 break;
             case "mini":
                 this.MainWindow.IsOpen = false;
@@ -373,7 +378,7 @@ public sealed class Plugin : IDalamudPlugin
         Achievements.Update();
         Plugin.Travel.Update();
         Recruit.Update();
-        Reporting.Update();
+        PartyLeave.Update();
         this.Controller.PersistFilterStateIfChanged();
     }
 
@@ -385,18 +390,18 @@ public sealed class Plugin : IDalamudPlugin
             var lines = new[]
             {
                 $"time: {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}",
-                $"plugin: 我不是猎神 v0.2.01 (live Garland Nest snapshot; S-class includes SS/SSMinion, Lifestream left-click uses aetheryte world visit incl. 7.58+ cross-DC worlds, Echo line `S name HP N% territory<flower>server`)",
+            $"plugin: 我不是猎神 v0.4.00 (live OmniToolbox HuntShare IPC; S-class includes SS/SSMinion, Lifestream left-click uses aetheryte world visit incl. 7.58+ cross-DC worlds, Echo line `S name HP N% territory<flower>server`)",
                 $"pluginDirectory: {pluginDirectory}",
                 $"hunts: {this.Controller.Hunts.Count} (active {this.Controller.Hunts.Count(h => h.Active)}, idle {this.Controller.Hunts.Count(h => !h.Active)})",
                 $"data: {dataPath} (exists={File.Exists(dataPath)})",
                 $"worlds: {worldsPath} (count {this.Controller.Worlds.Count})",
                 $"mobs: {mobsPath} (count {this.Controller.Mobs.All.Count})",
-                $"live: {LiveHuntClient.SnapshotEndpoint}",
+                $"live: {LiveHuntClient.SourceName}",
                 $"icons: {this.Icons.Directory}",
                 $"window: {this.MainWindow.IsOpen}",
             };
             File.WriteAllLines(reportPath, lines);
-            Log.Information("[我不是猎神] 实时快照版已加载：{Count} 只 S 级，图标目录 {Icons}，数据源 {Endpoint}", this.Controller.Hunts.Count, this.Icons.Directory, LiveHuntClient.SnapshotEndpoint);
+            Log.Information("[我不是猎神] 实时快照版已加载：{Count} 只 S 级，图标目录 {Icons}，数据源 {Endpoint}", this.Controller.Hunts.Count, this.Icons.Directory, LiveHuntClient.SourceName);
         }
         catch (Exception ex)
         {

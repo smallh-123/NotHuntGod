@@ -62,16 +62,14 @@ public static class Theme
 
     public static string GroupKey(ReachGroup group) => group switch
     {
-        ReachGroup.Ready => "ready",
-        ReachGroup.Wait => "wait",
+        ReachGroup.Ready or ReachGroup.Wait => "alive",
         ReachGroup.Blocked => "blocked",
         _ => "inactive",
     };
 
     public static string GroupTitle(ReachGroup group) => group switch
     {
-        ReachGroup.Ready => "现在可以出发",
-        ReachGroup.Wait => "先确认一下",
+        ReachGroup.Ready or ReachGroup.Wait => "存活",
         ReachGroup.Blocked => "当前去不了",
         _ => "本轮暂无情报",
     };

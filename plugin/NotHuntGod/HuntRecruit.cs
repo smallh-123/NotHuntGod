@@ -59,6 +59,14 @@ public sealed unsafe class HuntRecruitService
 
     public string LastStatus { get; private set; } = string.Empty;
 
+    /// <summary>Stop an in-progress one-click recruit before the player leaves the party.</summary>
+    public void CancelPending()
+    {
+        if (this.stage == Stage.Idle) return;
+        this.stage = Stage.Idle;
+        this.LastStatus = "已取消一键招募。";
+    }
+
     public static string NormalizeComment(string? value)
     {
         if (string.IsNullOrEmpty(value)) return string.Empty;

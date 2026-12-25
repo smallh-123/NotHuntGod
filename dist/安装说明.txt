@@ -1,28 +1,34 @@
-我不是猎神（NotHuntGod）v0.2.01
+我不是猎神（NotHuntGod）v0.4.00
 FFXIV 国服卫月 / Dalamud API 15 · .NET 10
 
-【v0.2.01 更新】
-- 新增「银山雀上报」模块（默认关闭），设置「银山雀上报」页可手动启用。
-- 修改部分文本表述。
-
-【重要：银山雀上报（默认关闭）】
-- 默认关闭。关闭时不会连接上传服务器，也不会上报任何数据。
-- 启用后会连接 nest.garlandtools.cn / tree.garlandtools.cn，按银山雀协议上传：角色名、所属世界、当前服务器与位置、附近狩猎怪的血量 / 出现与死亡、触发怪击杀记录，以及用于校验的客户端信息。
-- 同一时间建议只在一处运行银山雀上报，避免与 ACT 版银山雀或本插件其他实例重复上报。
+【v0.4.00 更新】
+- 实时数据源改为 OmniToolbox 狩猎播报本地 IPC（需安装并启用 Omni Toolbox），不再请求 Garland Nest HTTP API。
+- 删除银山雀上报功能及相关依赖。
+- 界面状态统一显示「存活」；S 怪图鉴筛选为 全部 / 存活 / 去不了 / 暂无情报。
+- 首次目击起超过 30 分钟仍未收到击杀信息的存活目击，自动从实时列表清除。
+- 信息过旧判定延长到 5 分钟（同服 / 跨服均按最后确认时间）。
+- 新增 Navex 联动「寻路到附近」：跨服 → 传送 → 到达后用 Navex 寻路到距 S 怪 60 米以上的安全点位。
+- 设置「出发条件」里新增「寻路到附近（Navex 联动）」开关（默认关闭）。到达后遍历 60–150 米内的人群，选密集处的一名玩家作锚点并做 XYZ 小偏移避免重叠；找不到人群时改用普通安全点位。
+- 新增「一键退队」按钮（默认显示，可在设置「一键招募」页关闭）。
 
 【目录里必须保留的文件】
 - NotHuntGod.dll          插件主程序
-- NotHuntGod.json         Dalamud 插件清单（版本 0.2.1.0）
+- NotHuntGod.json         Dalamud 插件清单（版本 0.4.0.0）
 - NotHuntGod.deps.json    依赖清单
-- MQTTnet.dll              MQTTnet 4.2.1 运行库（银山雀上报用）
-- SilverDasher.Weaver.dll 银山雀协议握手用原生库
 - Assets\marks\           47 张 S 级怪物外形图（*.webp）
 - Data\hunts.json         47 只 S 级目录与 sonarId 映射
 - Data\worlds.json        28 个国服世界与所属大区
 - Data\mobs.json          207 条 CN 魔物等阶 / 版本目录
 - Data\achievements.json  67 个怪物狩猎成就目录
 - images\icon.png         插件图标
-请把整个文件夹一起保留，不要只复制 DLL。
+请把整个文件夹一起保留，不要只复制 DLL。v0.4.00 不再需要 MQTTnet.dll / SilverDasher.Weaver.dll。
+
+【前置插件】
+- Omni Toolbox（必需）：狩猎播报数据源，插件通过本地 IPC 读取。
+- Lifestream：跨服、区域与小水晶传送。
+- Divination.AetheryteLinkInChat（可选）：按最新坐标选择最近以太之晶。
+- Navex（可选）：开启「寻路到附近（Navex 联动）」后，到达目标时自动寻路到安全点位。
+设置「关于」页可查看这些插件的安装 / 启用状态与版本。
 
 【安装：卫月自定义插件仓库（推荐，可自动更新）】
 在卫月的插件安装器设置 -> 自定义插件仓库中，添加：
@@ -40,7 +46,7 @@ https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/pluginmaster.json
 【命令】
 /nhg            开关主窗口
 /nhg mini       打开精简模式小窗
-/nhg refresh    立即刷新公开快照
+/nhg refresh    立即刷新实时数据
 /nhg settings   打开设置
 /nhg help       查看帮助
 
@@ -48,14 +54,13 @@ https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/pluginmaster.json
 - 实时列表 / 精简小窗 / 存活的 S 级图鉴卡片：左键 = 向默语输出带地图链接的坐标并请求 Lifestream 传送。
 - S 级行 / S 级卡片：右键 = 打开详情。
 - 主界面顶部 / 精简小窗的「一键招募」：按设置填写并提交游戏原生怪物狩猎招募。
-- 设置「关于」页可查看 Lifestream、AetheryteLinkInChat 的安装 / 启用状态与版本。
-- 设置「银山雀上报」页可查看上报开关、连接状态和本次已发送条数。
-- 传送需要已安装并启用的 Lifestream；最近以太之晶逻辑可选依赖 Divination.AetheryteLinkInChat。
-- 默认只读取 Garland Nest（银山雀儿）的公开快照，不需要账号或 Cookie。
+- 主界面顶部 / 精简小窗的「一键退队」：退出当前队伍，不会解散队伍；招募中的队长会先结束自己的招募。
+- 设置「出发条件」的「寻路到附近（Navex 联动）」：传送完成后请 Navex 寻路到距 S 怪 60 米以上的安全点位。
+- 设置「关于」页可查看 Omni Toolbox、Lifestream、AetheryteLinkInChat、Navex 的状态与版本。
 
 【数据与状态】
-- 数据源：https://nest.garlandtools.cn/api/hunts/snapshot/all
-- 编译、Preflight 与游戏外 LoadHarness 已通过；真实游戏角色中的完整界面、传送与地图链接仍需实机确认。
+- 实时数据：本机 OmniToolbox.Hunt.GetSnapshot / Updated / Event 本地 IPC；每 10 秒补读一次本地快照。
+- 本插件不再请求 nest.garlandtools.cn 等 HTTP API；已删除银山雀上报及相关依赖，不需要账号或 Cookie，不上传数据。
+- 编译、Preflight 与游戏外 LoadHarness 已通过；真实游戏角色中的完整界面、OmniToolbox IPC、Navex 寻路、传送等仍需实机确认。
 - 怪物外形图来自 FFXIV Console Games Wiki，版权归原权利人所有；公开发行前请确认素材授权。
 - 本项目暂未附开源许可证，默认保留所有权利。
-- 构建产物包含第三方组件：MQTTnet（Copyright (c) .NET Foundation and Contributors）与 SilverDasher.Weaver.dll（Copyright (C) 2022 SilverDasher 银山雀儿）。

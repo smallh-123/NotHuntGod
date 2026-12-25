@@ -25,8 +25,10 @@ public static class PluginDependencies
 {
     private static readonly (string InternalName, string DisplayName, string Purpose)[] Requirements =
     [
+        ("OmniToolbox", "Omni Toolbox", "狩猎播报数据源（本地 IPC）"),
         ("Lifestream", "Lifestream", "跨服、区域与小水晶传送"),
         ("AetheryteLinkInChat", "Divination.AetheryteLinkInChat", "按最新坐标选择最近以太之晶"),
+        ("Navex", "Navex", "到达后的自动寻路（寻路到附近）"),
     ];
 
     public static List<PluginRequirementStatus> Evaluate(IEnumerable<IExposedPlugin> installedPlugins)

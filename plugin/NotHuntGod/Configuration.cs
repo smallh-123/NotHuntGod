@@ -12,6 +12,8 @@ public sealed class Configuration : IPluginConfiguration
 
     public bool CrossDcAllowed { get; set; }
 
+    public bool HuntNavexPathToNearbyEnabled { get; set; }
+
     public List<uint> FavoriteAchievements { get; set; } = [];
 
     public bool HuntAlertsEnabled { get; set; }
@@ -30,7 +32,7 @@ public sealed class Configuration : IPluginConfiguration
 
     public bool HuntRecruitBlueMageSlotAndIl531 { get; set; }
 
-    public bool HuntReportingEnabled { get; set; }
+    public bool HuntLeavePartyEnabled { get; set; } = true;
 
     public List<string> LiveRanks { get; set; } = [];
 

@@ -58,8 +58,8 @@ public sealed class SsWindow : Window
         ImGui.TextColored(Theme.Gold, "SS 级 · SS 小怪");
         ImGui.SameLine();
         ImGui.TextDisabled("不在 47 只常规 S 怪图鉴里；存活时也会出现在主界面实时列表。");
-        ImGui.TextDisabled($"当前 live 快照：SS / SS 小怪存活 {liveSs.Count} 条 · 最近记录每 30 秒刷新 · 快照更新于 {updated}");
-        if (ImGui.SmallButton("刷新 SS / SS 小怪最近记录"))
+        ImGui.TextDisabled($"当前 live 快照：SS / SS 小怪存活 {liveSs.Count} 条 · 最近记录来自 Omni 狩猎播报 · 快照更新于 {updated}");
+        if (ImGui.SmallButton("请求 Omni 刷新狩猎快照"))
             this.live.RequestRefresh();
         ImGui.Separator();
 

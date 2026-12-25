@@ -81,14 +81,14 @@ public sealed record RouteStep(string Title, string Sub, double? Seconds);
 /// Live state + reach engine. Live sightings come from the public Garland Nest
 /// snapshot (which itself ingests Sonar). We only apply the freshness rules we
 /// can actually evaluate: no queue/travel time is invented, and no countdown
-/// is estimated. A hunt is "可去" only when a live sighting is fresh and its
-/// world is reachable under the current character's world/DC and settings.
+/// is estimated. Reachability is evaluated from live sightings, the current
+/// character's world/DC and the current settings.
 /// </summary>
 public sealed class HuntController
 {
-    public const double SameFreshSeconds = 90;
-    public const double DcFreshSeconds = 75;
-    public const double XdcFreshSeconds = 60;
+    public const double SameFreshSeconds = 300;
+    public const double DcFreshSeconds = 300;
+    public const double XdcFreshSeconds = 300;
     public const int DefaultWorldId = 1081; // 神意之地, only a pre-login fallback
 
     public static readonly string[] Expansions = ["ARR", "HW", "SB", "ShB", "EW", "DT"];
@@ -134,7 +134,7 @@ public sealed class HuntController
         foreach (var version in this.config.LiveVersions ?? []) this.LiveVersions.Add(version);
         this.LiveSearch = this.config.LiveSearch ?? string.Empty;
         this.Search = this.config.CodexSearch ?? string.Empty;
-        this.Filter = this.config.CodexFilter is "ready" or "wait" or "blocked" or "inactive" ? this.config.CodexFilter : "all";
+        this.Filter = this.config.CodexFilter is "alive" or "blocked" or "inactive" ? this.config.CodexFilter : "all";
         this.lastFilterSignature = this.FilterSignature();
     }
 
@@ -214,7 +214,12 @@ public sealed class HuntController
             sighting.Y,
             (uint)sighting.WorldId,
             sighting.World?.Name ?? sighting.WorldName.Trim(),
-            territory);
+            territory)
+        {
+            WorldX = sighting.WorldX,
+            WorldY = sighting.WorldY,
+            WorldZ = sighting.WorldZ,
+        };
     }
 
     public HuntEntry? FindHuntBySonarId(int rawId) =>
@@ -358,24 +363,24 @@ public sealed class HuntController
         {
             if (age <= SameFreshSeconds)
             {
-                return new ReachResult(ReachKind.Same, ReachGroup.Ready, "可去 · 同服",
+                return new ReachResult(ReachKind.Same, ReachGroup.Ready, "存活 · 同服",
                     FmtShortAge(age), null,
-                    $"你与目标同服。实时快照在 {FmtAge(age)} 更新过目标位置，处于同服 90 秒阈值内。{pulledTail}");
+                    $"你与目标同服。实时快照在 {FmtAge(age)} 更新过目标位置，处于同服 {FreshThresholdText(ReachKind.Same)}阈值内。{pulledTail}");
             }
-            return new ReachResult(ReachKind.Wait, ReachGroup.Wait, "待确认", "情报过期", null,
-                $"最后确认在 {FmtAge(age)}，超过同服的 90 秒新鲜度阈值。先等平台下一轮快照确认，再决定是否出发。");
+            return new ReachResult(ReachKind.Wait, ReachGroup.Wait, "存活 · 信息较旧", "情报过期", null,
+                $"最后确认在 {FmtAge(age)}，超过同服的 {FreshThresholdText(ReachKind.Same)}信息过旧阈值。先等平台下一轮快照确认，再决定是否出发。");
         }
 
         if (sameDc)
         {
             if (age <= DcFreshSeconds)
             {
-                return new ReachResult(ReachKind.Dc, ReachGroup.Ready, "可去 · 跨服",
+                return new ReachResult(ReachKind.Dc, ReachGroup.Ready, "存活 · 跨服",
                     FmtShortAge(age), null,
-                    $"同大区跨服可达：实时快照在 {FmtAge(age)} 更新过目标位置，处于跨服 75 秒阈值内。平台不提供跨服排队时间，排队以游戏内为准。{pulledTail}");
+                    $"同大区跨服可达：实时快照在 {FmtAge(age)} 更新过目标位置，处于跨服 {FreshThresholdText(ReachKind.Dc)}阈值内。平台不提供跨服排队时间，排队以游戏内为准。{pulledTail}");
             }
-            return new ReachResult(ReachKind.Wait, ReachGroup.Wait, "待确认", "情报过期", null,
-                $"最后确认在 {FmtAge(age)}，超过跨服的 75 秒新鲜度阈值。先等平台下一轮快照确认，再决定是否访问 {world}。");
+            return new ReachResult(ReachKind.Wait, ReachGroup.Wait, "存活 · 信息较旧", "情报过期", null,
+                $"最后确认在 {FmtAge(age)}，超过跨服的 {FreshThresholdText(ReachKind.Dc)}信息过旧阈值。先等平台下一轮快照确认，再决定是否访问 {world}。");
         }
 
         if (!this.CrossDcAllowed)
@@ -385,12 +390,12 @@ public sealed class HuntController
         }
         if (age <= XdcFreshSeconds)
         {
-            return new ReachResult(ReachKind.Xdc, ReachGroup.Ready, "可去 · 跨服",
+                return new ReachResult(ReachKind.Xdc, ReachGroup.Ready, "存活 · 跨服",
                 FmtShortAge(age), null,
-                $"跨大区远行已开启：实时快照在 {FmtAge(age)} 更新过目标位置，处于跨服 60 秒阈值内。平台不提供跨服排队 / 耗时，排队以游戏内为准。{pulledTail}");
+                $"跨大区远行已开启：实时快照在 {FmtAge(age)} 更新过目标位置，处于跨服 {FreshThresholdText(ReachKind.Xdc)}阈值内。平台不提供跨服排队 / 耗时，排队以游戏内为准。{pulledTail}");
         }
-        return new ReachResult(ReachKind.Wait, ReachGroup.Wait, "待确认", "情报过期", null,
-            $"最后确认在 {FmtAge(age)}，超过跨服的 60 秒新鲜度阈值。跨服成本更高，先等平台下一轮快照确认再出发。");
+        return new ReachResult(ReachKind.Wait, ReachGroup.Wait, "存活 · 信息较旧", "情报过期", null,
+            $"最后确认在 {FmtAge(age)}，超过跨服的 {FreshThresholdText(ReachKind.Xdc)}信息过旧阈值。跨服成本更高，先等平台下一轮快照确认再出发。");
     }
 
     public ViewSnapshot BuildView()
@@ -401,7 +406,7 @@ public sealed class HuntController
             ? baseList.ToList()
             : baseList.Where(h => this.SearchHaystack(h).Contains(q, StringComparison.Ordinal)).ToList();
         var reach = new Dictionary<string, ReachResult>();
-        var counts = new Dictionary<string, int> { ["all"] = searched.Count, ["ready"] = 0, ["wait"] = 0, ["blocked"] = 0, ["inactive"] = 0 };
+        var counts = new Dictionary<string, int> { ["all"] = searched.Count, ["alive"] = 0, ["ready"] = 0, ["wait"] = 0, ["blocked"] = 0, ["inactive"] = 0 };
         foreach (var h in searched)
         {
             var r = this.Reach(h);
@@ -414,6 +419,7 @@ public sealed class HuntController
                 _ => "inactive",
             };
             counts[key]++;
+            if (r.Group is ReachGroup.Ready or ReachGroup.Wait) counts["alive"]++;
         }
         return new ViewSnapshot { Base = baseList, Searched = searched, Reach = reach, Counts = counts };
     }
@@ -655,7 +661,7 @@ public sealed class HuntController
         if (r.Group == ReachGroup.Wait)
             foot = "路线本身不用改；只是最后确认已过期。等下一轮快照或手动刷新后再决定是否出发。";
         else if (r.Group == ReachGroup.Blocked && r.BlockKind == "cross-off")
-            foot = "跨服远行当前关闭，以下仅作路线参考，不计入可去。";
+            foot = "跨服远行当前关闭，以下仅作路线参考，不计入路线判断。";
         else
             foot = "平台只提供位置与新鲜度；不提供排队时间、剩余击杀时间或 ETA，本插件不编造这些数字。";
 
@@ -670,6 +676,21 @@ public sealed class HuntController
 
     public static string Normalize(string value) =>
         string.Concat((value ?? string.Empty).Trim().ToLowerInvariant().Where(c => !char.IsWhiteSpace(c)));
+
+    public static string FreshThresholdText(ReachKind kind) => FormatFreshThreshold(kind switch
+    {
+        ReachKind.Same => SameFreshSeconds,
+        ReachKind.Dc => DcFreshSeconds,
+        ReachKind.Xdc => XdcFreshSeconds,
+        _ => 0,
+    });
+
+    private static string FormatFreshThreshold(double seconds)
+    {
+        if (seconds <= 0) return "—";
+        if (seconds >= 60 && seconds % 60 == 0) return $"{seconds / 60:0} 分钟";
+        return $"{seconds:0} 秒";
+    }
 
     public static string FmtAge(double seconds)
     {

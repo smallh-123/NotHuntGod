@@ -149,6 +149,17 @@ public sealed class MainWindow : Window
         }
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip("在「怪物狩猎」分组自动发布设置中填写的招募。");
+        if (Plugin.PartyLeave.ButtonVisible)
+        {
+            ImGui.SameLine();
+            if (ImGui.Button("一键退队##nhg_main_leave"))
+            {
+                Plugin.PartyLeave.Begin(out var leaveMessage);
+                this.SetMessage(leaveMessage);
+            }
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip("立刻退出当前队伍（不会解散队伍）。队长正在招募时会先结束招募再退队。");
+        }
         ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX() + 16f, ImGui.GetWindowWidth() - 585f));
         if (ImGui.Button("出现提示"))
             ImGui.OpenPopup("##nhg_alerts");
@@ -158,7 +169,7 @@ public sealed class MainWindow : Window
         if (ImGui.Button("立即刷新"))
         {
             this.live.RequestRefresh();
-            this.SetMessage("已请求刷新实时快照（每 5 秒也会自动刷新）。");
+            this.SetMessage("已请求 Omni 刷新狩猎快照。");
         }
         ImGui.SameLine();
         if (ImGui.Button("精简模式"))
@@ -186,7 +197,7 @@ public sealed class MainWindow : Window
     {
         var config = Plugin.Alerts.Config;
         ImGui.TextColored(Theme.GoldSoft, "出现提示");
-        ImGui.TextDisabled("只对第一次出现在实时快照里的狩猎怪提示一次；后续轮询仍在场不会重复。");
+        ImGui.TextDisabled("只对第一次出现在实时快照里的狩猎怪提示一次；后续刷新仍在场不会重复。");
         ImGui.Spacing();
 
         var alertsEnabled = config.HuntAlertsEnabled;
@@ -265,21 +276,21 @@ public sealed class MainWindow : Window
     private void DrawHero()
     {
         var (same, dc, xdc, wait, blocked, inactive, ready) = this.controller.Summarize();
+        var alive = ready + wait;
         ImGui.TextColored(Theme.Gold, $"S怪图鉴 · 全量 {this.controller.Hunts.Count} 只");
 
         ImGui.SetWindowFontScale(1.55f);
         ImGui.PushStyleColor(ImGuiCol.Text, Theme.Cream);
-        ImGui.TextUnformatted($"{ready} 只现在可去");
+        ImGui.TextUnformatted($"当前存活 {alive} 只");
         ImGui.PopStyleColor();
         ImGui.SetWindowFontScale(1.0f);
 
         ImGui.SameLine();
-        ImGui.TextColored(Theme.Muted, $"同服直达 {same}  ·  跨服可达 {dc}" + (xdc > 0 ? $"  ·  跨服可达 {xdc}" : string.Empty) +
-                                        $"  ·  待确认 {wait}  ·  去不了 {blocked}  ·  暂无情报 {inactive}");
+        ImGui.TextColored(Theme.Muted, $"同服 {same}  ·  跨服 {dc + xdc}  ·  去不了 {blocked}  ·  暂无情报 {inactive}");
         var worldNote = this.controller.CurrentWorldFromGame
             ? $"{this.controller.CurrentWorld} · {this.controller.CurrentDc}"
             : $"{this.controller.CurrentWorld} · {this.controller.CurrentDc}（未检测到角色，暂按此判定）";
-        ImGui.TextDisabled($"我在 {worldNote} · 可去只依据新鲜度，平台不提供 ETA，不编倒计时。");
+        ImGui.TextDisabled($"我在 {worldNote} · 存活状态来自 Omni 狩猎播报。");
     }
 
     private void DrawViewBar()
@@ -305,10 +316,10 @@ public sealed class MainWindow : Window
             : "尚未成功";
         ImGui.TextColored(Theme.Gold, "实时狩猎 · 实时列表");
         ImGui.SameLine();
-        ImGui.TextDisabled($"更新于 {updated} · 5 秒轮询");
+        ImGui.TextDisabled($"更新于 {updated} · Omni 狩猎播报");
 
         var (_, _, _, wait, blocked, _, ready) = this.controller.SummarizeSClass();
-        ImGui.TextDisabled($"S 类（含 SS / SS 小怪）：可去 {ready} · 待确认 {wait} · 去不了 {blocked}");
+        ImGui.TextDisabled($"S 类（含 SS / SS 小怪）：存活 {ready + wait} · 去不了 {blocked}");
         if (status.State == LiveFeedState.Error)
             ImGui.TextColored(Theme.Amber, status.Message + "（保留上次成功数据，稍后重试）");
         ImGui.Spacing();
@@ -400,7 +411,7 @@ public sealed class MainWindow : Window
                 var emptyHint = onlySpecial
                     ? "SS / SS 小怪只会短暂存活；有存活记录时会自动进入实时列表。顶栏「SS / SS 小怪」按钮始终保留 6 只资料和平台最近记录。"
                     : this.controller.AllLiveSightings.Count == 0
-                        ? "快照只显示当前仍在场的目标；S 级暂无目击仍然保留在 S怪图鉴的 47 只里。平台每 5 秒刷新，也可以点“立即刷新”。"
+                        ? "快照只显示当前仍在场的目标；S 级暂无目击仍然保留在 S怪图鉴的 47 只里。Omni 狩猎播报更新后会显示在这里，也可以点“立即刷新”。"
                         : string.Empty;
                 if (emptyHint.Length > 0)
                     ImGui.TextWrapped(emptyHint);
@@ -614,8 +625,7 @@ public sealed class MainWindow : Window
         var defs = new[]
         {
             ("all", "全部", ""),
-            ("ready", "可去", "● "),
-            ("wait", "待确认", "● "),
+            ("alive", "存活", "● "),
             ("blocked", "去不了", "● "),
             ("inactive", "暂无情报", "● "),
         };
@@ -635,7 +645,7 @@ public sealed class MainWindow : Window
     {
         ImGui.Spacing();
         ImGui.TextColored(Theme.GoldSoft, "同一张图鉴 · 这一页还没装样本");
-        ImGui.TextWrapped("本地 v0.2.01 的 S怪图鉴只装载了 47 只 S 级；SS / SS 小怪按 S 类显示。左键同时输出默语并请 Lifestream 经以太之晶传送。");
+        ImGui.TextWrapped("本地 v0.4.00 的 S怪图鉴只装载了 47 只 S 级；SS / SS 小怪按 S 类显示。左键同时输出默语并请 Lifestream 经以太之晶传送。");
         if (ImGui.Button("回到 S 级"))
             this.controller.Tab = "S";
     }
@@ -695,22 +705,22 @@ public sealed class MainWindow : Window
 
         if (filtered.Count == 0)
         {
-            if (this.controller.Filter == "ready")
-                this.DrawEmptyState("现在没有可去的 S 级", "剩下的存活情报要么过期待确认，要么有已知阻挡。切到“全部”看看它们卡在哪里。", "查看全部", () => this.controller.Filter = "all");
-            else if (this.controller.Filter == "wait")
-                this.DrawEmptyState("现在没有待确认的 S 级", "每一只存活 S 级都有明确结论：现在可去，或已知去不了。", "查看全部", () => this.controller.Filter = "all");
+            if (this.controller.Filter == "alive")
+                this.DrawEmptyState("现在没有存活的 S 级", "暂时没有存活目击。切到“全部”看看其他状态。", "查看全部", () => this.controller.Filter = "all");
             else if (this.controller.Filter == "blocked")
                 this.DrawEmptyState("没有去不了的 S 级", "当前没有已知阻挡。", "查看全部", () => this.controller.Filter = "all");
             else if (this.controller.Filter == "inactive")
                 this.DrawEmptyState("没有暂无情报的 S 级", "全量图鉴里的每一只 S 级都已经收到存活报告。", "查看全部", () => this.controller.Filter = "all");
             else
-                this.DrawEmptyState($"“{this.controller.Search.Trim()}”不在当前分组", "搜索只在当前可去状态里查找。试试“全部”。", "查看全部", () => this.controller.Filter = "all");
+                this.DrawEmptyState($"“{this.controller.Search.Trim()}”不在当前分组", "搜索只在当前分组里查找。试试“全部”。", "查看全部", () => this.controller.Filter = "all");
             return;
         }
 
-        foreach (var group in new[] { ReachGroup.Ready, ReachGroup.Wait, ReachGroup.Blocked, ReachGroup.Inactive })
+        foreach (var group in new[] { ReachGroup.Ready, ReachGroup.Blocked, ReachGroup.Inactive })
         {
-            var list = filtered.Where(h => vm.Reach[h.Id].Group == group).ToList();
+            var list = filtered.Where(h => group == ReachGroup.Ready
+                ? vm.Reach[h.Id].Group is ReachGroup.Ready or ReachGroup.Wait
+                : vm.Reach[h.Id].Group == group).ToList();
             if (list.Count == 0)
                 continue;
 
@@ -747,17 +757,12 @@ public sealed class MainWindow : Window
     private string GroupSubtitle(ReachGroup group, List<HuntEntry> list, ViewSnapshot vm, bool collapsed)
     {
         if (group == ReachGroup.Ready)
-        {
-            var same = list.Count(h => vm.Reach[h.Id].Kind == ReachKind.Same);
-            var dc = list.Count(h => vm.Reach[h.Id].Kind == ReachKind.Dc);
-            var xdc = list.Count(h => vm.Reach[h.Id].Kind == ReachKind.Xdc);
-            return $"同服 {same} · 跨服 {dc}" + (xdc > 0 ? $" · 跨服 {xdc}" : string.Empty) + " · 左键默语坐标+最近以太之晶 / 右键详情";
-        }
+            return "左键默语坐标+最近以太之晶 / 右键详情";
         if (group == ReachGroup.Wait)
             return string.Join(" / ", list.Select(h => vm.Reach[h.Id].EtaText).Distinct());
         if (group == ReachGroup.Blocked)
-            return collapsed ? "未计入可去" : "未计入可去 · 路线仅作参考";
-        return collapsed ? "本轮还没有收到存活目击 · 展开查看" : "未收到存活报告 · 不计入可去 · 出现后立即重算";
+            return collapsed ? "查看阻挡原因" : "路线仅作参考";
+        return collapsed ? "本轮还没有收到存活目击 · 展开查看" : "未收到存活报告 · 出现后立即重算";
     }
 
     private void DrawTileGrid(List<HuntEntry> list, ViewSnapshot vm, ReachGroup group)
@@ -938,13 +943,7 @@ public sealed class MainWindow : Window
                 : reach.EtaText;
         ImGui.TextColored(Theme.Muted, etaText);
         ImGui.TextWrapped(reach.Reason);
-        var threshold = reach.Kind switch
-        {
-            ReachKind.Same => "90 秒",
-            ReachKind.Dc => "75 秒",
-            ReachKind.Xdc => "60 秒",
-            _ => "—",
-        };
+        var threshold = HuntController.FreshThresholdText(reach.Kind);
         if (reach.Group != ReachGroup.Inactive)
         {
             var instance = hunt.PrimarySighting?.InstanceLabel ?? string.Empty;
@@ -981,7 +980,7 @@ public sealed class MainWindow : Window
             else if (reach.Group == ReachGroup.Wait)
             {
                 this.live.RequestRefresh();
-                this.SetMessage("已请求刷新实时快照；不会用模拟确认把过期情报变成可去。");
+                this.SetMessage("已请求刷新实时快照；不会用模拟确认把过期情报改成新鲜情报。");
             }
             else
             {
@@ -1052,7 +1051,7 @@ public sealed class MainWindow : Window
             this.SetMessage($"已复制坐标：X:{hunt.X:0.0} Y:{hunt.Y:0.0} · {hunt.Zone}");
         }
         ImGui.Spacing();
-        ImGui.TextWrapped("可去只说明按最后已知信息，路线可用、情报够新；不是游戏官方承诺。平台不提供 ETA / 排队时间，本插件不估算这些数字。左键通过 Lifestream 的公共 IPC 请求传送，Lifestream 只送到区域以太之晶；不会后台换服或抢开。地图标点仍为演示。");
+        ImGui.TextWrapped("路线是否可用只按最后已知信息判断，情报可能过期；不是游戏官方承诺。平台不提供 ETA / 排队时间，本插件不估算这些数字。左键通过 Lifestream 的公共 IPC 请求传送，Lifestream 只送到区域以太之晶；不会后台换服或抢开。地图标点仍为演示。");
     }
 
     private void DrawInactiveDetail(HuntEntry hunt, ReachResult reach)
@@ -1060,7 +1059,7 @@ public sealed class MainWindow : Window
         if (ImGui.Button("立即刷新平台数据##nhg_refresh_inactive", new Vector2(-1f, 32f)))
         {
             this.live.RequestRefresh();
-            this.SetMessage("已请求刷新实时快照；若刚好有新的目击，下一轮会把它带回可去判定。");
+            this.SetMessage("已请求刷新实时快照；若刚好有新的目击，下一轮会把它带回实时列表。");
         }
 
         ImGui.Spacing();
@@ -1071,7 +1070,7 @@ public sealed class MainWindow : Window
         ImGui.BulletText("当前状态：暂无情报");
         ImGui.BulletText("收到存活目击后：立刻按当前世界与新鲜度重算");
         ImGui.Spacing();
-        ImGui.TextWrapped("我不是猎神始终保留常规 S 级全量 47 只的图鉴位置。没有存活目击的 S 级显示为“暂无情报”，不占用“现在可去”的计数，也不会估算 ETA、编造路线。");
+        ImGui.TextWrapped("我不是猎神始终保留常规 S 级全量 47 只的图鉴位置。没有存活目击的 S 级显示为“暂无情报”，不占用存活计数，也不会估算 ETA、编造路线。");
         ImGui.TextWrapped("本轮实时快照没有这只 S 级的存活目击。插件不会模拟收到上报，也不会替你改状态；点“立即刷新平台数据”只会请求重新读取实时快照。");
     }
 
@@ -1122,7 +1121,7 @@ public sealed class MainWindow : Window
                 ? $" · 最近成功 {last.ToLocalTime():HH:mm:ss}"
                 : string.Empty;
             ImGui.TextColored(stateColor, $"● {status.Message}{success}");
-            ImGui.TextDisabled($"实时快照 · {this.controller.CurrentWorld} · {this.controller.CurrentDc} · 5 秒轮询 · 左键默语坐标+最近以太之晶 / 右键详情");
+            ImGui.TextDisabled($"Omni 狩猎播报 · {this.controller.CurrentWorld} · {this.controller.CurrentDc} · 左键默语坐标+最近以太之晶 / 右键详情");
         }
     }
 

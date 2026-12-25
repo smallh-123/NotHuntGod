@@ -15,7 +15,14 @@ public readonly record struct HuntTravelTarget(
     float Y,
     uint WorldId,
     string WorldName,
-    string TerritoryName);
+    string TerritoryName)
+{
+    public float WorldX { get; init; }
+    public float WorldY { get; init; }
+    public float WorldZ { get; init; }
+    public bool HasWorldPosition => this.WorldX != 0f || this.WorldY != 0f || this.WorldZ != 0f;
+    public Vector3 WorldPosition => new(this.WorldX, this.WorldY, this.WorldZ);
+}
 
 /// <summary>
 /// Mirrors Divination.AetheryteLinkInChat.IpcModel.TeleportPayload's public properties.
@@ -112,6 +119,7 @@ public sealed class HuntTravelService
 {
     private readonly LifestreamIpc lifestream;
     private readonly AetheryteLinkIpc aetheryte;
+    private readonly HuntNavexService navex;
     private readonly IPluginLog log;
     private HuntTravelTarget? pending;
     private DateTime pendingUntil;
@@ -123,19 +131,22 @@ public sealed class HuntTravelService
     private bool labyrinthosSeenOldSharlayan;
     private string? labyrinthosAethernetName;
 
-    public HuntTravelService(LifestreamIpc lifestream, AetheryteLinkIpc aetheryte, IPluginLog log)
+    public HuntTravelService(LifestreamIpc lifestream, AetheryteLinkIpc aetheryte, HuntNavexService navex, IPluginLog log)
     {
         this.lifestream = lifestream;
         this.aetheryte = aetheryte;
+        this.navex = navex;
         this.log = log;
     }
 
     public bool HasPending => this.pending.HasValue;
+    public bool NavexAvailable => this.navex.IsAvailable;
 
     public bool TravelTo(string currentWorld, HuntTravelTarget target, out string message)
     {
         this.pending = null;
         this.labyrinthosFollowUp = null;
+        this.navex.Cancel();
         if (Plugin.IsInDuty())
         {
             message = "当前在副本中，已禁用 Lifestream 传送。";
@@ -153,10 +164,14 @@ public sealed class HuntTravelService
             if (this.aetheryte.TryTeleport(target, out message))
             {
                 this.BeginLabyrinthosFollowUp(target);
+                this.ArmNavexAfterTeleport(target, ref message);
                 return true;
             }
             // Graceful fallback when AetheryteLinkInChat is not installed: old Lifestream territory teleport.
-            return this.lifestream.TryTravel(currentWorld, target.WorldName, target.TerritoryName, out message);
+            if (!this.lifestream.TryTravel(currentWorld, target.WorldName, target.TerritoryName, out message))
+                return false;
+            this.ArmNavexAfterTeleport(target, ref message);
+            return true;
         }
 
         if (this.aetheryte.IsAvailable)
@@ -166,14 +181,28 @@ public sealed class HuntTravelService
             this.pending = target;
             this.pendingUntil = DateTime.UtcNow.AddMinutes(5);
             message += $"；抵达后将自动用 AetheryteLinkInChat 传送到 {target.TerritoryName} 离坐标最近的以太之晶";
+            if (this.navex.IsEnabled)
+                message += "；传送完成后由 Navex 寻路到安全点位";
             return true;
         }
 
         if (!this.lifestream.TryTravel(currentWorld, target.WorldName, target.TerritoryName, out message))
             return false;
         message += "（未检测到 AetheryteLinkInChat，改用 Lifestream 区域以太之晶传送）";
+        this.ArmNavexAfterTeleport(target, ref message);
         return true;
     }
+
+    private void ArmNavexAfterTeleport(HuntTravelTarget target, ref string message)
+    {
+        if (!this.navex.IsEnabled) return;
+        if (this.navex.ScheduleAfterTeleport(target))
+            message += "；到达后用 Navex 寻路到距 S 怪 60 米以上的安全点位";
+        else
+            message += "；自动寻路未安排（需启用 Navex，且目击需有 S 怪世界坐标）";
+    }
+
+    public void Dispose() => this.navex.Cancel();
 
     /// <summary>Call every framework update after the player's current world was refreshed.</summary>
     public void Update()
@@ -197,6 +226,8 @@ public sealed class HuntTravelService
                     if (this.aetheryte.TryTeleport(target, out var message))
                     {
                         this.BeginLabyrinthosFollowUp(target);
+                        if (this.navex.IsEnabled)
+                            this.ArmNavexAfterTeleport(target, ref message);
                         this.log.Information("[我不是猎神] 已跨服到 {World}，{Message}", target.WorldName, message);
                     }
                     else
@@ -211,6 +242,7 @@ public sealed class HuntTravelService
             }
         }
         this.UpdateLabyrinthosFollowUp();
+        this.navex.Update();
     }
 
     /// <summary>

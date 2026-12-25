@@ -54,7 +54,7 @@ public sealed class SettingsWindow : Window
 
     private void DrawCore()
     {
-        ImGui.TextColored(Theme.Gold, "我不是猎神 · 实时快照版 v0.2.01");
+        ImGui.TextColored(Theme.Gold, "我不是猎神 · 实时快照版 v0.4.00");
         ImGui.TextDisabled("逆转时间，重启狩猎");
         ImGui.Separator();
 
@@ -64,7 +64,6 @@ public sealed class SettingsWindow : Window
         this.DrawConditionsTab();
         this.DrawAppearanceTab();
         this.DrawRecruitTab();
-        this.DrawReportingTab();
         this.DrawNotificationTab();
         this.DrawRelayTab();
         this.DrawAboutTab();
@@ -78,7 +77,7 @@ public sealed class SettingsWindow : Window
             return;
 
         ImGui.Spacing();
-        ImGui.TextUnformatted("这些条件会立刻重算“可去 / 待确认 / 去不了”，不影响“暂无情报”。");
+        ImGui.TextUnformatted("这些条件会立刻重算当前路线判断，不影响“暂无情报”。");
         ImGui.Spacing();
 
         var crossDc = this.controller.CrossDcAllowed;
@@ -88,10 +87,24 @@ public sealed class SettingsWindow : Window
 
         ImGui.Spacing();
         ImGui.Separator();
-        ImGui.TextColored(Theme.GoldSoft, "当前新鲜度阈值（按原型设计）");
-        ImGui.BulletText("同服：90 秒内有确认；跨服：75 秒内；跨服：60 秒内。");
+        ImGui.TextColored(Theme.GoldSoft, "Navex 自动寻路（到达后）");
+        var config = Plugin.Alerts.Config;
+        var pathToNearby = config.HuntNavexPathToNearbyEnabled;
+        if (ImGui.Checkbox("寻路到附近（Navex 联动）##nhg_navex_path_to_nearby", ref pathToNearby))
+        {
+            config.HuntNavexPathToNearbyEnabled = pathToNearby;
+            config.Save();
+        }
+        ImGui.TextWrapped("跨服 / 传送完成后，自动请 Navex 寻路到距 S 怪 60 米以上的安全点位。会遍历 S 怪周围 60–150 米内的玩家，找人群密集处，选一名玩家作锚点并沿 XYZ 轴小幅偏移避免重叠；找不到人群时改用普通安全点位。需安装并启用 Navex。");
+        if (!Plugin.Travel.NavexAvailable)
+            ImGui.TextColored(Theme.Amber, "当前未检测到 Navex；开启后也不会发起寻路。");
+
+        ImGui.Spacing();
+        ImGui.Separator();
+        ImGui.TextColored(Theme.GoldSoft, "信息过旧判定（已延长）");
+        ImGui.BulletText($"同服：{HuntController.FreshThresholdText(ReachKind.Same)}内确认；跨服：{HuntController.FreshThresholdText(ReachKind.Dc)}内；跨服：{HuntController.FreshThresholdText(ReachKind.Xdc)}内。");
         ImGui.BulletText("平台不提供排队时间，所以判定只看“世界 / 大区 + 新鲜度 + 出发条件”。");
-        ImGui.BulletText("“可去”只是按最后已知信息判断，不是游戏官方承诺；不显示假的剩余击杀时间。");
+        ImGui.BulletText("路线是否可用只按最后已知信息判断，不是游戏官方承诺；不显示假的剩余击杀时间。");
         ImGui.BulletText("HP / 已开怪只作暖黄警示，不自动降级；可在后续版本做成开关。");
         ImGui.EndTabItem();
     }
@@ -126,17 +139,19 @@ public sealed class SettingsWindow : Window
 
         ImGui.Spacing();
         ImGui.PushStyleColor(ImGuiCol.Text, Theme.GoldSoft);
-        ImGui.TextWrapped("在线数据：公开实时快照。");
+        ImGui.TextWrapped("数据来源：OmniToolbox 狩猎播报（本地 IPC）。");
         ImGui.PopStyleColor();
         ImGui.Spacing();
         var status = this.live.GetStatus();
         ImGui.BulletText($"状态：{status.Message}");
+        ImGui.BulletText($"更新方式：Omni 狩猎播报事件推送；每 {this.live.Interval.TotalSeconds:0} 秒补读一次本地 IPC 快照。");
+        ImGui.BulletText("首次目击起超过 30 分钟仍未收到击杀信息的存活目击，会自动从实时列表清除。");
         ImGui.BulletText("上次成功：" + (status.LastSuccess is DateTimeOffset last ? last.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") : "尚未成功"));
         ImGui.BulletText($"当前判定位置：{this.controller.CurrentWorld} · {this.controller.CurrentDc}");
         ImGui.BulletText($"全量 S怪图鉴：{this.controller.Hunts.Count} 只（常规 S 级 47 只）");
         ImGui.BulletText($"当前存活：{this.controller.Hunts.Count(h => h.Active)} 只；其余显示“暂无情报”");
         ImGui.Spacing();
-        if (ImGui.Button("立即刷新实时快照"))
+        if (ImGui.Button("请求 Omni 刷新狩猎快照"))
             this.live.RequestRefresh();
 
         ImGui.EndTabItem();
@@ -186,6 +201,21 @@ public sealed class SettingsWindow : Window
         ImGui.TextWrapped("点击主界面 / 精简窗的「一键招募」后会直接填写并提交招募，不需要再手动点游戏里的招募按钮。");
         if (!string.IsNullOrWhiteSpace(Plugin.Recruit.LastStatus))
             ImGui.TextDisabled("最近状态：" + Plugin.Recruit.LastStatus);
+
+        ImGui.Spacing();
+        ImGui.Separator();
+        ImGui.Spacing();
+        ImGui.TextColored(Theme.GoldSoft, "一键退队");
+        var showLeaveButton = config.HuntLeavePartyEnabled;
+        if (ImGui.Checkbox("显示「一键退队」按钮##nhg_leave_button_visible", ref showLeaveButton))
+        {
+            config.HuntLeavePartyEnabled = showLeaveButton;
+            config.Save();
+        }
+        ImGui.TextWrapped("开启后，主界面和精简窗的「一键招募」旁边会显示「一键退队」按钮；关闭后按钮不再显示。");
+        ImGui.TextWrapped("退队不会解散队伍。如果你正在以队长身份招募队员，会先结束自己的招募，再退出队伍。");
+        if (!string.IsNullOrWhiteSpace(Plugin.PartyLeave.LastStatus))
+            ImGui.TextDisabled("最近状态：" + Plugin.PartyLeave.LastStatus);
         ImGui.EndTabItem();
     }
 
@@ -221,40 +251,6 @@ public sealed class SettingsWindow : Window
         }
         ImGui.TextWrapped("开启声音后，Windows 通知栏弹出提示时会同时播放 Windows 系统提示音（不是游戏内 se 音效）。");
         ImGui.TextWrapped("通知包含：等阶、怪物名字、版本、服务器、区域。只在狩猎怪第一次出现在新快照时提示一次。");
-        ImGui.EndTabItem();
-    }
-
-    private void DrawReportingTab()
-    {
-        if (!ImGui.BeginTabItem("银山雀上报"))
-            return;
-
-        ImGui.Spacing();
-        ImGui.TextColored(Theme.GoldSoft, "银山雀上报");
-        ImGui.TextWrapped("把附近实际看到的狩猎怪状态按银山雀协议上报，帮助实时快照更新。");
-        ImGui.Spacing();
-
-        var enabled = Plugin.Reporting.Enabled;
-        if (ImGui.Checkbox("启用银山雀上报##nhg_report_enabled", ref enabled))
-        {
-            Plugin.Alerts.Config.HuntReportingEnabled = enabled;
-            Plugin.Alerts.Config.Save();
-        }
-        ImGui.TextDisabled("默认关闭。关闭时不会连接上传服务器，也不会上报任何数据。");
-        ImGui.Spacing();
-        ImGui.TextWrapped("开启时会连接 nest.garlandtools.cn / tree.garlandtools.cn，并使用银山雀同款握手：会上传角色名、主页、当前服务器与位置、附近狩猎怪的血量 / 出现与死亡、触发怪的击杀记录，以及用于校验的客户端信息。");
-        ImGui.TextWrapped("同一时间建议只在一处运行银山雀上报，避免与 ACT 版银山雀或本插件其他实例重复上报。");
-        ImGui.Spacing();
-        ImGui.Separator();
-        ImGui.Spacing();
-
-        ImGui.BulletText("状态：" + Plugin.Reporting.Status);
-        ImGui.BulletText($"本次启用已上报：{Plugin.Reporting.SentCount} 条");
-        if (Plugin.Reporting.LastSentAt is DateTime lastSent)
-            ImGui.BulletText("最近上报：" + lastSent.ToString("yyyy-MM-dd HH:mm:ss"));
-        if (enabled && Plugin.Reporting.IsConnected && Plugin.Reporting.SentCount == 0)
-            ImGui.TextDisabled("已连接。进入有狩猎怪的地图并接近后，会自动开始上报。");
-
         ImGui.EndTabItem();
     }
 
@@ -301,7 +297,7 @@ public sealed class SettingsWindow : Window
         }
 
         ImGui.TextColored(Theme.GoldSoft, "前置插件检测");
-        ImGui.TextWrapped("传送相关功能的前置插件；未安装或未启用不影响实时列表、成就和出现提示等其他功能。");
+        ImGui.TextWrapped("功能相关的前置插件；Omni Toolbox 用于实时狩猎播报数据源，Lifestream 与 AetheryteLinkInChat 用于传送。");
         if (ImGui.BeginTable("##nhg_prerequisite_table", 3,
                 ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.SizingStretchProp))
         {
