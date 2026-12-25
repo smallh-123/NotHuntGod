@@ -2,6 +2,9 @@
 
 > 逆转时间，重启狩猎
 
+> [!IMPORTANT]
+> **本插件已停止通过卫月自定义仓库分发（2026-12-25）。** `pluginmaster.json` 已清空，卫月库链不再提供安装或更新；已安装的副本不会被自动卸载。仓库源码与历史 Release 仍保留。
+
 面向 **FFXIV 国服（卫月 / XIVLauncherCN + Dalamud API 15）** 的狩猎插件。它默认读取 [Garland Nest（银山雀儿）](https://nest.garlandtools.cn) 的公开实时快照，在游戏里显示 A / B / S / SS / SS 小怪的存活目击、S 级图鉴与“可去”辅助判断，并可通过 Lifestream 发起传送请求；另带一个**默认关闭**的「银山雀上报」功能。
 
 **当前版本：v0.2.01** ｜ **Dalamud API 15** ｜ **.NET 10**
