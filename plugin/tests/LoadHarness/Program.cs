@@ -4,6 +4,7 @@ using Dalamud.Game.Text;
 using Dalamud.Interface;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
+using MQTTnet.Client;
 
 // Minimal out-of-game load harness: inject DispatchProxy stubs into the
 // [PluginService] static properties, really call Plugin(), then Dispose().
@@ -67,6 +68,7 @@ var unlockState = Stub.Create<IUnlockState>();
 var clientState = Stub.Create<IClientState>();
 var dataManager = Stub.Create<IDataManager>();
 var gameGui = Stub.Create<IGameGui>();
+var objectTable = Stub.Create<IObjectTable>();
 var framework = Stub.Create<IFramework>();
 Delegate? frameworkUpdateHandler = null;
 ((Stub)(object)framework).Custom = (method, methodArgs) =>
@@ -136,6 +138,7 @@ var services = new Dictionary<string, object>
     ["IClientState"] = clientState,
     ["IDataManager"] = dataManager,
     ["IGameGui"] = gameGui,
+    ["IObjectTable"] = objectTable,
     ["IFramework"] = framework,
 };
 var injected = 0;
@@ -193,6 +196,28 @@ try
     }
     if (!dependencyFound) throw new InvalidOperationException("prerequisite plugin status detection failed");
     Console.WriteLine("ok - About prerequisite plugin detection (Lifestream enabled, AetheryteLinkInChat missing)");
+    var weaverType = assembly.GetType("NotHuntGod.SilverDasherWeaver")!;
+    var judge = (string)weaverType.GetMethod("Judge", BindingFlags.Public | BindingFlags.Static)!.Invoke(null, null)!;
+    var weave = (string)weaverType.GetMethod("Weave", BindingFlags.Public | BindingFlags.Static)!
+        .Invoke(null, new object[] { "abc", "xyz" })!;
+    var seal = (string)weaverType.GetMethod("Seal", BindingFlags.Public | BindingFlags.Static)!
+        .Invoke(null, new object[] { "abc", "xyz" })!;
+    if (judge.Length != 32 || weave != "2t7c" ||
+        seal != "WllcallrW1laWGlcWVtqW2laWlxqaWlbWGpraVpraVw=")
+        throw new InvalidOperationException("SilverDasher Weaver wrapper did not match its known vectors");
+    Console.WriteLine("ok - SilverDasher.Weaver loads beside the plugin and produces expected Weave/Seal vectors");
+    var reportProtocol = assembly.GetType("NotHuntGod.HuntReportProtocol")!;
+    var huntJson = (string)reportProtocol.GetMethod("BuildHuntMessage")!.Invoke(null,
+        new object[] { 8653, 100, 816u, 0u, 1170u, 1234, 5678, 42u, 1700000000L })!;
+    using (var reportDocument = System.Text.Json.JsonDocument.Parse(huntJson))
+    {
+        var root = reportDocument.RootElement;
+        if (root.GetProperty("t").GetString() != "hunt" || root.GetProperty("hp").GetInt32() != 100 ||
+            root.GetProperty("c").GetProperty("x").GetInt32() != 1234 || root.GetProperty("a").GetUInt32() != 42 ||
+            root.GetProperty("v").GetInt32() != 0x00070001)
+            throw new InvalidOperationException("SilverDasher hunt report JSON fields are wrong: " + huntJson);
+    }
+    Console.WriteLine("ok - SilverDasher hunt report JSON matches the wire fields");
     var achievementService = pluginType.GetProperty("Achievements", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)
                               ?? throw new InvalidOperationException("Plugin.Achievements was not initialized");
     var achievementList = (System.Collections.ICollection)achievementService.GetType().GetProperty("All")!.GetValue(achievementService)!;
@@ -488,6 +513,42 @@ try
         var seenCount = (int)seen.GetType().GetProperty("Count")!.GetValue(seen)!;
         if (seenCount == 0) throw new InvalidOperationException("kill history baseline contained no killed observations");
         Console.WriteLine($"ok - all-rank kill history baseline loaded: {seenCount} killed observations seen");
+    }
+
+    if (args.Any(a => string.Equals(a, "--report-probe", StringComparison.OrdinalIgnoreCase)))
+    {
+        var probeName = Environment.GetEnvironmentVariable("NHG_REPORT_PROBE_NAME")
+                        ?? throw new InvalidOperationException("set NHG_REPORT_PROBE_NAME for the report probe");
+        var probeWorld = Environment.GetEnvironmentVariable("NHG_REPORT_PROBE_WORLD")
+                         ?? throw new InvalidOperationException("set NHG_REPORT_PROBE_WORLD for the report probe");
+        var probeWorldId = uint.Parse(Environment.GetEnvironmentVariable("NHG_REPORT_PROBE_WORLD_ID")!);
+        var reporting = pluginType.GetProperty("Reporting", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)!;
+        var wake = reporting.GetType().GetMethod("WakeAsync", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var wakeTask = (Task<string?>)wake.Invoke(null, new object[] { probeName, probeWorld, probeWorldId, CancellationToken.None })!;
+        var probeSession = await wakeTask;
+        if (string.IsNullOrEmpty(probeSession) || probeSession.Length != 16)
+            throw new InvalidOperationException("report probe did not receive a session");
+        Console.WriteLine("ok - report wake handshake returned a 16-character session");
+        var probeWeaver = assembly.GetType("NotHuntGod.SilverDasherWeaver")!;
+        var probePassword = (string)probeWeaver.GetMethod("Seal", BindingFlags.Public | BindingFlags.Static)!
+            .Invoke(null, new object[] { probeSession, probeName + probeWorld })!;
+        var probeClient = new MQTTnet.MqttFactory().CreateMqttClient();
+        try
+        {
+            var probeOptions = new MQTTnet.Client.MqttClientOptionsBuilder()
+                .WithCredentials(probeSession, probePassword)
+                .WithTls(t => t.SslProtocol = System.Security.Authentication.SslProtocols.Tls12)
+                .WithWebSocketServer("wss://tree.garlandtools.cn:8084/mqtt")
+                .Build();
+            await probeClient.ConnectAsync(probeOptions);
+            if (!probeClient.IsConnected) throw new InvalidOperationException("report probe MQTT connection failed");
+            Console.WriteLine("ok - SilverDasher MQTT WebSocket accepts the session and derived password");
+            await probeClient.DisconnectAsync();
+        }
+        finally
+        {
+            probeClient.Dispose();
+        }
     }
 }
 catch (Exception ex)

@@ -5,7 +5,7 @@ using Dalamud.Interface.Windowing;
 namespace NotHuntGod.UI;
 
 /// <summary>
-/// The v0.2.00 hunting desktop: an ImGui port of the HTML prototype with the
+/// The v0.2.01 hunting desktop: an ImGui port of the HTML prototype with the
 /// same 47-entry catalog, now populated by the public Garland Nest snapshot.
 /// It only reads; there is no outgoing report or self-hosted relay.
 /// </summary>
@@ -274,7 +274,7 @@ public sealed class MainWindow : Window
         ImGui.SetWindowFontScale(1.0f);
 
         ImGui.SameLine();
-        ImGui.TextColored(Theme.Muted, $"同服直达 {same}  ·  跨服可达 {dc}" + (xdc > 0 ? $"  ·  跨区可达 {xdc}" : string.Empty) +
+        ImGui.TextColored(Theme.Muted, $"同服直达 {same}  ·  跨服可达 {dc}" + (xdc > 0 ? $"  ·  跨服可达 {xdc}" : string.Empty) +
                                         $"  ·  待确认 {wait}  ·  去不了 {blocked}  ·  暂无情报 {inactive}");
         var worldNote = this.controller.CurrentWorldFromGame
             ? $"{this.controller.CurrentWorld} · {this.controller.CurrentDc}"
@@ -635,7 +635,7 @@ public sealed class MainWindow : Window
     {
         ImGui.Spacing();
         ImGui.TextColored(Theme.GoldSoft, "同一张图鉴 · 这一页还没装样本");
-        ImGui.TextWrapped("本地 v0.2.00 的 S怪图鉴只装载了 47 只 S 级；SS / SS 小怪按 S 类显示。左键同时输出默语并请 Lifestream 经以太之晶传送。");
+        ImGui.TextWrapped("本地 v0.2.01 的 S怪图鉴只装载了 47 只 S 级；SS / SS 小怪按 S 类显示。左键同时输出默语并请 Lifestream 经以太之晶传送。");
         if (ImGui.Button("回到 S 级"))
             this.controller.Tab = "S";
     }
@@ -751,7 +751,7 @@ public sealed class MainWindow : Window
             var same = list.Count(h => vm.Reach[h.Id].Kind == ReachKind.Same);
             var dc = list.Count(h => vm.Reach[h.Id].Kind == ReachKind.Dc);
             var xdc = list.Count(h => vm.Reach[h.Id].Kind == ReachKind.Xdc);
-            return $"同服 {same} · 跨服 {dc}" + (xdc > 0 ? $" · 跨区 {xdc}" : string.Empty) + " · 左键默语坐标+最近以太之晶 / 右键详情";
+            return $"同服 {same} · 跨服 {dc}" + (xdc > 0 ? $" · 跨服 {xdc}" : string.Empty) + " · 左键默语坐标+最近以太之晶 / 右键详情";
         }
         if (group == ReachGroup.Wait)
             return string.Join(" / ", list.Select(h => vm.Reach[h.Id].EtaText).Distinct());
@@ -965,10 +965,10 @@ public sealed class MainWindow : Window
             {
                 ReachKind.Same => "前往并传送（演示）",
                 ReachKind.Dc => "跨服前往（演示）",
-                _ => "跨区前往（演示）",
+                _ => "跨服前往（演示）",
             },
             ReachGroup.Wait => "立即刷新平台数据",
-            _ => "开启跨区远行",
+            _ => "开启跨服远行",
         };
 
         if (ImGui.Button(primary + "##nhg_primary", new Vector2(-1f, 32f)))
@@ -986,7 +986,7 @@ public sealed class MainWindow : Window
             else
             {
                 this.controller.ToggleCrossDc(true);
-                this.SetMessage("已开启跨大区远行，跨区 S 级按跨区路线重算。");
+                this.SetMessage("已开启跨大区远行，跨服 S 级按跨服路线重算。");
             }
         }
 

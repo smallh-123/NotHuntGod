@@ -14,5 +14,9 @@
       <HintPath>$(DalamudLibPath)Dalamud.dll</HintPath>
       <Private>true</Private>
     </Reference>
+    <Reference Include="MQTTnet">
+      <HintPath>..\..\NotHuntGod\libs\MQTTnet.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
   </ItemGroup>
 </Project>

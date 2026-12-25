@@ -380,17 +380,17 @@ public sealed class HuntController
 
         if (!this.CrossDcAllowed)
         {
-            return new ReachResult(ReachKind.Blocked, ReachGroup.Blocked, "去不了", "跨区未开", null,
-                "跨大区远行在出发条件中处于关闭状态。开启后，这只 S 级才会按跨区路线重新判定。", "cross-off");
+            return new ReachResult(ReachKind.Blocked, ReachGroup.Blocked, "去不了", "跨服未开", null,
+                "跨大区远行在出发条件中处于关闭状态。开启后，这只 S 级才会按跨服路线重新判定。", "cross-off");
         }
         if (age <= XdcFreshSeconds)
         {
-            return new ReachResult(ReachKind.Xdc, ReachGroup.Ready, "可去 · 跨区",
+            return new ReachResult(ReachKind.Xdc, ReachGroup.Ready, "可去 · 跨服",
                 FmtShortAge(age), null,
-                $"跨大区远行已开启：实时快照在 {FmtAge(age)} 更新过目标位置，处于跨区 60 秒阈值内。平台不提供跨区排队 / 耗时，排队以游戏内为准。{pulledTail}");
+                $"跨大区远行已开启：实时快照在 {FmtAge(age)} 更新过目标位置，处于跨服 60 秒阈值内。平台不提供跨服排队 / 耗时，排队以游戏内为准。{pulledTail}");
         }
         return new ReachResult(ReachKind.Wait, ReachGroup.Wait, "待确认", "情报过期", null,
-            $"最后确认在 {FmtAge(age)}，超过跨区的 60 秒新鲜度阈值。跨区成本更高，先等平台下一轮快照确认再出发。");
+            $"最后确认在 {FmtAge(age)}，超过跨服的 60 秒新鲜度阈值。跨服成本更高，先等平台下一轮快照确认再出发。");
     }
 
     public ViewSnapshot BuildView()
@@ -641,7 +641,7 @@ public sealed class HuntController
         else
         {
             if (!sameDc)
-                steps.Add(new RouteStep($"跨大区远行 · {h.Dc}", "在游戏内使用跨大区远行；平台不提供跨区排队或耗时，请以游戏内为准。", null));
+                steps.Add(new RouteStep($"跨大区远行 · {h.Dc}", "在游戏内使用跨大区远行；平台不提供跨服排队或耗时，请以游戏内为准。", null));
             steps.Add(new RouteStep($"访问 {h.World}", "同大区跨服前往；排队情况以游戏内为准。", null));
             steps.Add(new RouteStep($"传送 · {h.Zone}", $"以太之晶参考：{h.Aetheryte}", null));
             steps.Add(new RouteStep($"从 {h.Aetheryte} 出发", "进入地图后前往标记坐标，注意地图分层。", null));
@@ -655,7 +655,7 @@ public sealed class HuntController
         if (r.Group == ReachGroup.Wait)
             foot = "路线本身不用改；只是最后确认已过期。等下一轮快照或手动刷新后再决定是否出发。";
         else if (r.Group == ReachGroup.Blocked && r.BlockKind == "cross-off")
-            foot = "跨区远行当前关闭，以下仅作路线参考，不计入可去。";
+            foot = "跨服远行当前关闭，以下仅作路线参考，不计入可去。";
         else
             foot = "平台只提供位置与新鲜度；不提供排队时间、剩余击杀时间或 ETA，本插件不编造这些数字。";
 

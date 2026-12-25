@@ -217,7 +217,7 @@ public sealed class LiveHuntClient : IDisposable
             DefaultRequestHeaders =
             {
                 Accept = { new MediaTypeWithQualityHeaderValue("application/json") },
-                UserAgent = { new ProductInfoHeaderValue("NotHuntGod", "0.2.00") },
+                UserAgent = { new ProductInfoHeaderValue("NotHuntGod", "0.2.01") },
             },
         };
     }

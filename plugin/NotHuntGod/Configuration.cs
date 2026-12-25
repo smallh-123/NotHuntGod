@@ -30,6 +30,8 @@ public sealed class Configuration : IPluginConfiguration
 
     public bool HuntRecruitBlueMageSlotAndIl531 { get; set; }
 
+    public bool HuntReportingEnabled { get; set; }
+
     public List<string> LiveRanks { get; set; } = [];
 
     public List<string> LiveVersions { get; set; } = [];

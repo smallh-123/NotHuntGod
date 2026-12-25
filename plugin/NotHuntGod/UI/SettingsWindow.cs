@@ -54,7 +54,7 @@ public sealed class SettingsWindow : Window
 
     private void DrawCore()
     {
-        ImGui.TextColored(Theme.Gold, "我不是猎神 · 实时快照版 v0.2.00");
+        ImGui.TextColored(Theme.Gold, "我不是猎神 · 实时快照版 v0.2.01");
         ImGui.TextDisabled("逆转时间，重启狩猎");
         ImGui.Separator();
 
@@ -64,6 +64,7 @@ public sealed class SettingsWindow : Window
         this.DrawConditionsTab();
         this.DrawAppearanceTab();
         this.DrawRecruitTab();
+        this.DrawReportingTab();
         this.DrawNotificationTab();
         this.DrawRelayTab();
         this.DrawAboutTab();
@@ -83,12 +84,12 @@ public sealed class SettingsWindow : Window
         var crossDc = this.controller.CrossDcAllowed;
         if (ImGui.Checkbox("允许跨大区远行", ref crossDc))
             this.controller.ToggleCrossDc(crossDc);
-        ImGui.TextWrapped("默认关闭。开启后，跨大区的存活 S 级会按跨区路线重新判定。平台不提供跨区排队或耗时，因此不估算这些数字。");
+        ImGui.TextWrapped("默认关闭。开启后，跨大区的存活 S 级会按跨服路线重新判定。平台不提供跨服排队或耗时，因此不估算这些数字。");
 
         ImGui.Spacing();
         ImGui.Separator();
         ImGui.TextColored(Theme.GoldSoft, "当前新鲜度阈值（按原型设计）");
-        ImGui.BulletText("同服：90 秒内有确认；跨服：75 秒内；跨区：60 秒内。");
+        ImGui.BulletText("同服：90 秒内有确认；跨服：75 秒内；跨服：60 秒内。");
         ImGui.BulletText("平台不提供排队时间，所以判定只看“世界 / 大区 + 新鲜度 + 出发条件”。");
         ImGui.BulletText("“可去”只是按最后已知信息判断，不是游戏官方承诺；不显示假的剩余击杀时间。");
         ImGui.BulletText("HP / 已开怪只作暖黄警示，不自动降级；可在后续版本做成开关。");
@@ -220,6 +221,40 @@ public sealed class SettingsWindow : Window
         }
         ImGui.TextWrapped("开启声音后，Windows 通知栏弹出提示时会同时播放 Windows 系统提示音（不是游戏内 se 音效）。");
         ImGui.TextWrapped("通知包含：等阶、怪物名字、版本、服务器、区域。只在狩猎怪第一次出现在新快照时提示一次。");
+        ImGui.EndTabItem();
+    }
+
+    private void DrawReportingTab()
+    {
+        if (!ImGui.BeginTabItem("银山雀上报"))
+            return;
+
+        ImGui.Spacing();
+        ImGui.TextColored(Theme.GoldSoft, "银山雀上报");
+        ImGui.TextWrapped("把附近实际看到的狩猎怪状态按银山雀协议上报，帮助实时快照更新。");
+        ImGui.Spacing();
+
+        var enabled = Plugin.Reporting.Enabled;
+        if (ImGui.Checkbox("启用银山雀上报##nhg_report_enabled", ref enabled))
+        {
+            Plugin.Alerts.Config.HuntReportingEnabled = enabled;
+            Plugin.Alerts.Config.Save();
+        }
+        ImGui.TextDisabled("默认关闭。关闭时不会连接上传服务器，也不会上报任何数据。");
+        ImGui.Spacing();
+        ImGui.TextWrapped("开启时会连接 nest.garlandtools.cn / tree.garlandtools.cn，并使用银山雀同款握手：会上传角色名、主页、当前服务器与位置、附近狩猎怪的血量 / 出现与死亡、触发怪的击杀记录，以及用于校验的客户端信息。");
+        ImGui.TextWrapped("同一时间建议只在一处运行银山雀上报，避免与 ACT 版银山雀或本插件其他实例重复上报。");
+        ImGui.Spacing();
+        ImGui.Separator();
+        ImGui.Spacing();
+
+        ImGui.BulletText("状态：" + Plugin.Reporting.Status);
+        ImGui.BulletText($"本次启用已上报：{Plugin.Reporting.SentCount} 条");
+        if (Plugin.Reporting.LastSentAt is DateTime lastSent)
+            ImGui.BulletText("最近上报：" + lastSent.ToString("yyyy-MM-dd HH:mm:ss"));
+        if (enabled && Plugin.Reporting.IsConnected && Plugin.Reporting.SentCount == 0)
+            ImGui.TextDisabled("已连接。进入有狩猎怪的地图并接近后，会自动开始上报。");
+
         ImGui.EndTabItem();
     }
 

@@ -276,7 +276,7 @@ Console.WriteLine("PREFLIGHT OK");
 if (liveFlag)
 {
     using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-    http.DefaultRequestHeaders.UserAgent.ParseAdd("NotHuntGod/0.2.00");
+    http.DefaultRequestHeaders.UserAgent.ParseAdd("NotHuntGod/0.2.01");
     var json = http.GetStringAsync(LiveHuntClient.SnapshotEndpoint).GetAwaiter().GetResult();
     var live = LiveSnapshotParser.Parse(json, worlds, DateTimeOffset.UtcNow);
     Console.WriteLine($"LIVE OK - Garland Nest snapshot parsed: {live.Sightings.Count} live rows ({live.Sightings.Count(s => s.Rank == "S")} S-rank), serverNow={live.ServerNow:O}");
