@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "Author": "smallh-123",
+    "Name": "我不是猎神",
+    "InternalName": "NotHuntGod",
+    "AssemblyVersion": "0.4.0.0",
+    "Description": "逆转时间，重启狩猎。通过 OmniToolbox 本地 IPC 获取狩猎播报的 FFXIV 国服狩猎插件：实时狩猎列表、S怪图鉴、SS / SS 小怪、成就监控、精简小窗、一键招募 / 退队、Lifestream 传送与 Navex 寻路。",
+    "ApplicableVersion": "any",
+    "Tags": [
+      "hunt",
+      "hunts",
+      "s-rank",
+      "狩猎",
+      "S怪",
+      "47"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "逆转时间，重启狩猎",
+    "AcceptsFeedback": true,
+    "Changelog": "1.新增寻路到附近 2.部分文本优化",
+    "RepoUrl": "https://github.com/smallh-123/NotHuntGod",
+    "IconUrl": "https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/icon/icon-512.png",
+    "ImageUrls": [
+      "https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/%E9%A2%84%E8%A7%88.png"
+    ],
+    "DownloadLinkInstall": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.4.00/NotHuntGod-0.4.00.zip",
+    "DownloadLinkUpdate": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.4.00/NotHuntGod-0.4.00.zip",
+    "DownloadLinkTesting": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.4.00/NotHuntGod-0.4.00.zip",
+    "IsHide": false,
+    "IsTestingExclusive": false,
+    "DownloadCount": 0,
+    "LastUpdate": 1798197064
+  }
+]
