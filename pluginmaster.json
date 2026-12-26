@@ -3,8 +3,8 @@
     "Author": "smallh-123",
     "Name": "我不是猎神",
     "InternalName": "NotHuntGod",
-    "AssemblyVersion": "0.4.5.0",
-    "Description": "逆转时间，重启狩猎。通过 OmniToolbox 本地 IPC 获取狩猎播报的 FFXIV 国服狩猎插件：实时狩猎列表、S怪图鉴、SS / SS 小怪、成就监控、精简小窗、一键招募 / 退队、Lifestream 传送与 Navex 寻路。",
+    "AssemblyVersion": "0.4.6.0",
+    "Description": "一款便捷的狩猎插件，让你舒适的享用s怪，降低狩猎阙值。通过 OmniToolbox 本地 IPC 获取狩猎播报的 FFXIV 国服狩猎插件：实时狩猎列表、S怪图鉴、SS / SS 小怪、成就监控、精简小窗、一键招募 / 退队、Lifestream 传送与 Navex 寻路。",
     "ApplicableVersion": "any",
     "Tags": [
       "hunt",
@@ -19,20 +19,20 @@
     "LoadSync": false,
     "CanUnloadAsync": false,
     "LoadPriority": 0,
-    "Punchline": "逆转时间，重启狩猎",
+    "Punchline": "一款便捷的狩猎插件，让你舒适的享用s怪，降低狩猎阙值",
     "AcceptsFeedback": true,
-    "Changelog": "优化了坐标输出，优化了寻路到s怪的距离控制",
+    "Changelog": "修复大额高度差导致的navex路径无法设置",
     "RepoUrl": "https://github.com/smallh-123/NotHuntGod",
     "IconUrl": "https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/icon/icon-512.png",
     "ImageUrls": [
       "https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/%E9%A2%84%E8%A7%88.png"
     ],
-    "DownloadLinkInstall": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.4.05/NotHuntGod-0.4.05.zip",
-    "DownloadLinkUpdate": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.4.05/NotHuntGod-0.4.05.zip",
-    "DownloadLinkTesting": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.4.05/NotHuntGod-0.4.05.zip",
+    "DownloadLinkInstall": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.4.06/NotHuntGod-0.4.06.zip",
+    "DownloadLinkUpdate": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.4.06/NotHuntGod-0.4.06.zip",
+    "DownloadLinkTesting": "https://github.com/smallh-123/NotHuntGod/releases/download/v0.4.06/NotHuntGod-0.4.06.zip",
     "IsHide": false,
     "IsTestingExclusive": false,
     "DownloadCount": 0,
-    "LastUpdate": 1798246292
+    "LastUpdate": 1798248599
   }
 ]
