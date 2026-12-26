@@ -1,5 +1,9 @@
-我不是猎神（NotHuntGod）v0.4.05
+我不是猎神（NotHuntGod）v0.4.06
 FFXIV 国服卫月 / Dalamud API 15 · .NET 10
+
+【v0.4.06 更新】
+- 修复大额高度差导致的 Navex 路径无法设置：A 点落地查询先按 S 怪自身 Y 坐标，失败时才回退玩家高度；Preflight 增加对应高低差用例。
+- 标语 / 插件简介更新为「一款便捷的狩猎插件，让你舒适的享用s怪，降低狩猎阙值」。
 
 【v0.4.05 更新】
 - 优化坐标输出：左键 = 最近以太之晶传送，右键 = 输出默语坐标链接，Shift+右键 = 打开 S 级详情。
@@ -12,7 +16,7 @@ FFXIV 国服卫月 / Dalamud API 15 · .NET 10
 
 【目录里必须保留的文件】
 - NotHuntGod.dll          插件主程序
-- NotHuntGod.json         Dalamud 插件清单（版本 0.4.5.0）
+- NotHuntGod.json         Dalamud 插件清单（版本 0.4.6.0）
 - NotHuntGod.deps.json    依赖清单
 - Assets\marks\           47 张 S 级怪物外形图（*.webp）
 - Data\hunts.json         47 只 S 级目录与 sonarId 映射

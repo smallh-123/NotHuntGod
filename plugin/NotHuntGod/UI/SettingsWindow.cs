@@ -55,8 +55,8 @@ public sealed class SettingsWindow : Window
 
     private void DrawCore()
     {
-        ImGui.TextColored(Theme.Gold, "我不是猎神 · 实时快照版 v0.4.05");
-        ImGui.TextDisabled("逆转时间，重启狩猎");
+        ImGui.TextColored(Theme.Gold, "我不是猎神 · 实时快照版 v0.4.06");
+        ImGui.TextDisabled("一款便捷的狩猎插件，让你舒适的享用s怪，降低狩猎阙值");
         ImGui.Separator();
 
         if (!ImGui.BeginTabBar("##nhg_settings_tabs"))
@@ -310,7 +310,7 @@ public sealed class SettingsWindow : Window
         ImGui.BeginGroup();
         ImGui.Spacing();
         ImGui.TextColored(Theme.Gold, "我不是猎神");
-        ImGui.TextWrapped("逆转时间，重启狩猎");
+        ImGui.TextWrapped("一款便捷的狩猎插件，让你舒适的享用s怪，降低狩猎阙值");
         ImGui.EndGroup();
         ImGui.Spacing();
         ImGui.Separator();

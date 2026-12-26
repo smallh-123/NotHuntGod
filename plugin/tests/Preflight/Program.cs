@@ -358,6 +358,13 @@ Console.WriteLine("ok - Omni Hunt IPC snapshot/event models map to the existing 
         new System.Numerics.Vector3(110f, 10f, 100f), noPlayers, p => p);
     Check(simpleSpot is { } simpleVector && System.Numerics.Vector3.Distance(simpleVector, sPoint) >= 40f,
         "A nearby safe point is at least 40 m from the S-rank");
+    var highTarget = new System.Numerics.Vector3(100f, 50f, 100f);
+    var highSpot = HuntNavexPositioning.ChooseSimpleSafeSpot(highTarget,
+        new System.Numerics.Vector3(110f, 10f, 100f), noPlayers,
+        p => MathF.Abs(p.Y - 50f) <= 4.01f ? p : null);
+    Check(highSpot is { } highVector && MathF.Abs(highVector.Y - 50f) < 0.01f &&
+          System.Numerics.Vector3.Distance(highVector, highTarget) >= 40f,
+        "A ground queries use the S-rank's own Y (not the aetheryte arrival altitude) so vertical maps can find a landing point");
     Check(!HuntNavexPositioning.IsValidLandingPoint(sPoint + new System.Numerics.Vector3(39.9f, 0f, 0f),
             sPoint, noPlayers),
         "Navex safety policy rejects landing points closer than 40 m to the S-rank");

@@ -1,12 +1,12 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
 
   <PropertyGroup>
-    <Version>0.4.05</Version>
+    <Version>0.4.06</Version>
     <Author>smallh-123</Author>
     <Name>我不是猎神</Name>
-    <Punchline>逆转时间，重启狩猎</Punchline>
-    <Description>逆转时间，重启狩猎</Description>
-    <Changelog>优化了坐标输出，优化了寻路到s怪的距离控制</Changelog>
+    <Punchline>一款便捷的狩猎插件，让你舒适的享用s怪，降低狩猎阙值</Punchline>
+    <Description>一款便捷的狩猎插件，让你舒适的享用s怪，降低狩猎阙值</Description>
+    <Changelog>修复大额高度差导致的navex路径无法设置</Changelog>
     <RepoUrl>https://github.com/smallh-123/NotHuntGod</RepoUrl>
     <Tags>hunt;hunts;s-rank;狩猎;S怪;47</Tags>
 

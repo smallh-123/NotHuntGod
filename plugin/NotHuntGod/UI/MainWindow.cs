@@ -140,9 +140,7 @@ public sealed class MainWindow : Window
     {
         ImGui.TextColored(Theme.Gold, "◆ 我不是猎神");
         ImGui.SameLine();
-        ImGui.TextDisabled("逆转时间，重启狩猎");
-
-        ImGui.SameLine();
+        ImGui.TextDisabled("一款便捷的狩猎插件，让你舒适的享用s怪，降低狩猎阙值");
         if (ImGui.Button("一键招募"))
         {
             Plugin.Recruit.Begin(out var recruitMessage);
@@ -666,7 +664,7 @@ public sealed class MainWindow : Window
     {
         ImGui.Spacing();
         ImGui.TextColored(Theme.GoldSoft, "同一张图鉴 · 这一页还没装样本");
-        ImGui.TextWrapped("本地 v0.4.05 的 S怪图鉴只装载了 47 只 S 级；SS / SS 小怪按 S 类显示。左键请 Lifestream 经以太之晶传送，右键输出默语坐标链接，Shift+右键打开详情。");
+        ImGui.TextWrapped("本地 v0.4.06 的 S怪图鉴只装载了 47 只 S 级；SS / SS 小怪按 S 类显示。左键请 Lifestream 经以太之晶传送，右键输出默语坐标链接，Shift+右键打开详情。");
         if (ImGui.Button("回到 S 级"))
             this.controller.Tab = "S";
     }

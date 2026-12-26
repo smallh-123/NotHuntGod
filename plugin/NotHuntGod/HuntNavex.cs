@@ -179,11 +179,15 @@ public static class HuntNavexPositioning
         {
             clearPoint = null;
             var angle = baseAngle + angleOffset;
-            var raw = new Vector3(
-                sRank.X + MathF.Cos(angle) * radius,
-                player.Y,
-                sRank.Z + MathF.Sin(angle) * radius);
-            var ground = snapGround(raw);
+            var rawX = sRank.X + MathF.Cos(angle) * radius;
+            var rawZ = sRank.Z + MathF.Sin(angle) * radius;
+            // The player's Y is the aetheryte/arrival altitude and may be on a completely
+            // different cliff layer in a vertical map. Seed the ground query from the S
+            // rank's own Y; otherwise every candidate can return null even though the XZ
+            // ring is valid. Fall back to the player's altitude for partial world data.
+            var ground = snapGround(new Vector3(rawX, sRank.Y, rawZ));
+            if (ground is null && MathF.Abs(player.Y - sRank.Y) > 0.01f)
+                ground = snapGround(new Vector3(rawX, player.Y, rawZ));
             if (ground is not { } point) return false;
             if (Vector3.Distance(point, sRank) < RequiredDistanceFromS) return false;
             if (IsValidLandingPoint(point, sRank, players))
@@ -554,7 +558,9 @@ public sealed class HuntNavexService
             this.pendingAttemptAt = DateTime.UtcNow.AddSeconds(1);
             if (this.phaseAttempts >= 5)
             {
-                this.log.Warning("[我不是猎神] {Detail}，已停止尝试 Navex 自动寻路", detail);
+                this.log.Warning(
+                    "[我不是猎神] {Detail}，已停止尝试 Navex 自动寻路（S 坐标 {S}，玩家坐标 {Player}）",
+                    detail, target.WorldPosition, playerPosition);
                 this.TryChat("[我不是猎神] 自动寻路未开始：" + detail);
                 this.pending = null;
                 this.phaseAttempts = 0;

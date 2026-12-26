@@ -412,7 +412,7 @@ public sealed class Plugin : IDalamudPlugin
             var lines = new[]
             {
                 $"time: {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}",
-            $"plugin: 我不是猎神 v0.4.05 (live OmniToolbox HuntShare IPC; S-class includes SS/SSMinion, Lifestream left-click uses aetheryte world visit incl. 7.58+ cross-DC worlds, Echo line `S name HP N% territory<flower>server`)",
+            $"plugin: 我不是猎神 v0.4.06 (live OmniToolbox HuntShare IPC; S-class includes SS/SSMinion, Lifestream left-click uses aetheryte world visit incl. 7.58+ cross-DC worlds, Echo line `S name HP N% territory<flower>server`)",
                 $"pluginDirectory: {pluginDirectory}",
                 $"hunts: {this.Controller.Hunts.Count} (active {this.Controller.Hunts.Count(h => h.Active)}, idle {this.Controller.Hunts.Count(h => !h.Active)})",
                 $"data: {dataPath} (exists={File.Exists(dataPath)})",

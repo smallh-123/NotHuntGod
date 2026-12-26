@@ -1,10 +1,10 @@
 # 我不是猎神 · NotHuntGod
 
-> 逆转时间，重启狩猎
+> 一款便捷的狩猎插件，让你舒适的享用s怪，降低狩猎阙值
 
-面向 **FFXIV 国服（卫月 / XIVLauncherCN + Dalamud API 15）** 的狩猎插件。v0.4.05 的实时数据来自 **OmniToolbox 狩猎播报的本地 IPC**（`OmniToolbox.Hunt.GetSnapshot`、`OmniToolbox.Hunt.Updated` / `Event`），不再轮询 Garland Nest HTTP API。
+面向 **FFXIV 国服（卫月 / XIVLauncherCN + Dalamud API 15）** 的狩猎插件。v0.4.06 的实时数据来自 **OmniToolbox 狩猎播报的本地 IPC**（`OmniToolbox.Hunt.GetSnapshot`、`OmniToolbox.Hunt.Updated` / `Event`），不再轮询 Garland Nest HTTP API。
 
-**当前版本：v0.4.05** ｜ **Dalamud API 15** ｜ **.NET 10**
+**当前版本：v0.4.06** ｜ **Dalamud API 15** ｜ **.NET 10**
 
 ![我不是猎神 HTML 交互原型主界面（演示数据，不是 DLL 的实机截图）](预览.png)
 
@@ -16,7 +16,7 @@
 - **S怪图鉴**：47 只常规 S 级怪物图鉴，带怪物外形图、搜索、状态筛选和排序；SS / SS 小怪 6 只的资料与最近记录在顶栏的独立窗口打开。
 - **存活状态**：界面状态统一显示为「存活」，并保留同服 / 跨服 / 信息较旧等提示。首次目击起超过 30 分钟仍未收到击杀信息的存活目击会自动从实时列表清除；信息过旧判定已延长到 5 分钟。
 - **传送 + 默语坐标链接**：左键点击存活目击，通过 Lifestream 的公共 IPC 请求传送到目标服务器 / 区域以太之晶（含跨服）；安装 Divination.AetheryteLinkInChat 时优先用它的“最近以太之晶”逻辑。右键点击输出带原生地图链接（MapLinkPayload）的 `S 名称 HP N% 区域服务器` 到默语（Echo）；**Shift+右键**打开 S 级详情。需要自行安装并启用 Lifestream，传送不会自动跑到坐标点。
-- **寻路到附近（Navex 联动）**：在设置「出发条件」里开启「寻路到附近（Navex 联动）」（默认关闭）。跨服 / 传送完成后（会等待加载画面结束），自动请 Navex 按目标位置匹配 S / SS 刷新点库（47 张野外地图、806 个 S 点、18 个 SS 点）；有对应刷新点的固定等待点位 B 就前往 B，否则前往距目标 40 米以上的附近安全点位 A。A 优先选无人点，候选点有人也先过去，到达后再沿 XYZ 做小幅微调（不与其他玩家重叠、不减小与 S 怪的距离）。SS 小怪 / A / B 级只用 A；可勾选「无视所有固定点位，只执行 A 附近安全点位」。需安装并启用 Navex。
+- **寻路到附近（Navex 联动）**：在设置「出发条件」里开启「寻路到附近（Navex 联动）」（默认关闭）。跨服 / 传送完成后（会等待加载画面结束），自动请 Navex 按目标位置匹配 S / SS 刷新点库（47 张野外地图、806 个 S 点、18 个 SS 点）；有对应刷新点的固定等待点位 B 就前往 B，否则前往距目标 40 米以上的附近安全点位 A。A 优先选无人点，候选点有人也先过去，到达后再沿 XYZ 做小幅微调（不与其他玩家重叠、不减小与 S 怪的距离）。A 点的落地查询以 S 怪自身高度为基准（失败时才回退到玩家高度），修复了大额高度差地图上路径无法设置的问题。SS 小怪 / A / B 级只用 A；可勾选「无视所有固定点位，只执行 A 附近安全点位」。需安装并启用 Navex。
 - **固定等待点位（Navex）**：设置「出发条件」可按当前位置的最近 S / SS 刷新点一键录入或清除固定等待点位；主界面和精简小窗顶栏也有「设为固定点位」按钮（附近有存活 S / SS 时生效）。
 - **成就监控**：列出游戏「怪物狩猎」分类的 67 个成就及进度，可收藏；击杀后会自动刷新对应成就进度。
 - **一键招募**：主界面顶部和精简模式小窗都有「一键招募」按钮；在设置里配置留言、本服招募和“一席限青魔且平均装备品级 531 以上”等条件后，可自动填写并提交游戏原生怪物狩猎招募。
@@ -38,11 +38,11 @@
 https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/pluginmaster.json
 ```
 
-索引文件为 [`pluginmaster.json`](pluginmaster.json)；其中的安装 / 更新链接指向本仓库的 [v0.4.05 Release](https://github.com/smallh-123/NotHuntGod/releases/tag/v0.4.05)。
+索引文件为 [`pluginmaster.json`](pluginmaster.json)；其中的安装 / 更新链接指向本仓库的 [v0.4.06 Release](https://github.com/smallh-123/NotHuntGod/releases/tag/v0.4.06)。
 
 ### 方式二：下载 Release 压缩包（手动安装）
 
-1. 打开 [Releases](https://github.com/smallh-123/NotHuntGod/releases/latest)，下载最新的 `NotHuntGod-0.4.05.zip`。
+1. 打开 [Releases](https://github.com/smallh-123/NotHuntGod/releases/latest)，下载最新的 `NotHuntGod-0.4.06.zip`。
 2. 解压到一个固定目录（例如 `D:\Dalamud\NotHuntGod\`），确认 `NotHuntGod.dll` 就在这个目录里。
 3. 游戏内打开 `/xlplugins` → 设置（Settings）→ **开发插件位置 / Dev Plugin Locations**，添加解压目录里的 `NotHuntGod.dll` 完整路径并启用。
 4. 按提示重启游戏或卫月启动器。进入游戏后主窗口首次加载会自动打开；可用 `/nhg` 再次开关。
@@ -75,7 +75,7 @@ https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/pluginmaster.json
 
 ## 数据来源与隐私
 
-- v0.4.05 的实时狩猎数据来自本机 **OmniToolbox 狩猎播报的本地 IPC**：`OmniToolbox.Hunt.GetSnapshot` 读取共享快照，`OmniToolbox.Hunt.Updated` / `OmniToolbox.Hunt.Event` 接收实时事件；每 10 秒补读一次本地快照作为兜底。
+- v0.4.06 的实时狩猎数据来自本机 **OmniToolbox 狩猎播报的本地 IPC**：`OmniToolbox.Hunt.GetSnapshot` 读取共享快照，`OmniToolbox.Hunt.Updated` / `OmniToolbox.Hunt.Event` 接收实时事件；每 10 秒补读一次本地快照作为兜底。
 - **本插件不再请求 `nest.garlandtools.cn` 等 HTTP API**，也**已删除银山雀上报功能及相关依赖**；读取数据不需要账号或 Cookie，插件本身不上传数据。
 - 数据来源与共享由 OmniToolbox 负责；请自行安装、启用并遵守其使用说明。
 - 平台只提供位置、HP 百分比与时间戳；不提供排队时间、ETA、剩余击杀时间或在场人数，插件不会编造这些数字。
@@ -112,7 +112,7 @@ dotnet run --project plugin/tests/LoadHarness -c Release -- plugin/NotHuntGod/bi
 | [`pluginmaster.json`](pluginmaster.json) | 卫月 / Dalamud 自定义插件仓库索引 |
 | [`plugin/NotHuntGod/`](plugin/NotHuntGod/) | Dalamud 插件源码（C#） |
 | [`plugin/tests/`](plugin/tests/) | Preflight 纯 Core 预检、LoadHarness 游戏外加载测试 |
-| [`dist/`](dist/) | 可直接导入卫月的 v0.4.05 构建产物与[安装说明](dist/安装说明.txt) |
+| [`dist/`](dist/) | 可直接导入卫月的 v0.4.06 构建产物与[安装说明](dist/安装说明.txt) |
 | [`mockup/`](mockup/) | 单文件 HTML 交互原型（演示数据，可直接用浏览器打开） |
 | [`icon/`](icon/) | 原创看板娘「小猎」图标的 PNG / SVG 源文件 |
 | [`设计方案_v0.1.md`](设计方案_v0.1.md) | 早期设计稿与路线图（历史文档） |
