@@ -1,4 +1,5 @@
 using System.Numerics;
+using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Ipc;
@@ -146,70 +147,23 @@ public sealed class NavexIpc
 }
 
 /// <summary>
-/// Geometry for the optional "in-map content" landing point. The destination is always
-/// at least 60 m from the S-rank. With the crowd option enabled, the densest group of
-/// players in the 60–150 m band is picked, one player is used as an anchor, and small
-/// deterministic XYZ offsets around that player prevent stacking on the same spot.
+/// Geometry for the nearby safe point (A) and the final XYZ micro-adjust. A is always
+/// at least 40 m from the S-rank. It prefers an empty spot but, when the hunt crowd
+/// covers the whole ring, still accepts a valid >=40 m point and relies on the
+/// post-arrival micro-adjust: that final step avoids all other players and never
+/// decreases the distance to the S-rank.
 /// </summary>
 public static class HuntNavexPositioning
 {
-    public const float RequiredDistanceFromS = 60f;
-    public const float CrowdSearchRadius = 150f;
-    public const float CrowdClusterRadius = 8f;
+    public const float RequiredDistanceFromS = 40f;
     public const float MinPlayerSeparation = 1f;
-    public const float NearbyDistance = 65f;
+    public const float NearbyDistance = 45f;
     private const float GoldenAngle = 2.3999632f;
+    private const float MaxGroundSnapShift = 3f;
 
     public static bool IsValidWorldPosition(Vector3 position) =>
         float.IsFinite(position.X) && float.IsFinite(position.Y) && float.IsFinite(position.Z) &&
         position.LengthSquared() > 0.25f;
-
-    public static Vector3? FindDenseAnchor(Vector3 sRank, IReadOnlyList<Vector3> players)
-    {
-        var candidates = players.Where(p => IsInCrowdBand(p, sRank)).ToList();
-        if (candidates.Count == 0) return null;
-
-        return candidates
-            .OrderByDescending(p => candidates.Count(q => Vector3.Distance(p, q) <= CrowdClusterRadius))
-            .ThenBy(p => Vector3.Distance(p, sRank))
-            .ThenBy(p => p.X)
-            .ThenBy(p => p.Z)
-            .First();
-    }
-
-    public static Vector3? ChooseCrowdSpot(Vector3 sRank, IReadOnlyList<Vector3> players,
-        Func<Vector3, Vector3?> snapGround, out string detail)
-    {
-        detail = string.Empty;
-        var anchor = FindDenseAnchor(sRank, players);
-        if (anchor is null)
-        {
-            detail = "S 怪 60–150 米范围内没有可选玩家锚点";
-            return null;
-        }
-
-        var anchorValue = anchor.Value;
-        var phase = MathF.Abs(anchorValue.X * 0.618f + anchorValue.Z * 0.414f) % 1f * MathF.Tau;
-        for (var i = 0; i < 24; i++)
-        {
-            var angle = phase + i * GoldenAngle;
-            var radius = 1.6f + (i % 4) * 0.35f;
-            var yOffset = ((i % 5) - 2) * 0.12f;
-            var candidate = new Vector3(
-                anchorValue.X + MathF.Cos(angle) * radius,
-                anchorValue.Y + yOffset,
-                anchorValue.Z + MathF.Sin(angle) * radius);
-            var ground = snapGround(candidate);
-            if (ground is { } point && IsValidLandingPoint(point, sRank, players))
-            {
-                detail = $"以玩家为锚点，XYZ 微调约 {radius:0.0} 米（距 S 怪 {Vector3.Distance(point, sRank):0.0} 米）";
-                return point;
-            }
-        }
-
-        detail = "人群密集点周围没有找到不重叠的可落地偏移点";
-        return null;
-    }
 
     public static Vector3? ChooseSimpleSafeSpot(Vector3 sRank, Vector3 player, IReadOnlyList<Vector3> players,
         Func<Vector3, Vector3?> snapGround)
@@ -218,22 +172,97 @@ public static class HuntNavexPositioning
         if (direction.LengthSquared() < 0.25f) direction = Vector2.UnitX;
         direction = Vector2.Normalize(direction);
         var baseAngle = MathF.Atan2(direction.Y, direction.X);
+        Vector3? crowdedFallback = null;
+        var bestClearance = -1f;
 
-        foreach (var radius in new[] { NearbyDistance, 72f, 80f, 90f })
+        bool TryCandidate(float radius, float angleOffset, out Vector3? clearPoint)
+        {
+            clearPoint = null;
+            var angle = baseAngle + angleOffset;
+            var raw = new Vector3(
+                sRank.X + MathF.Cos(angle) * radius,
+                player.Y,
+                sRank.Z + MathF.Sin(angle) * radius);
+            var ground = snapGround(raw);
+            if (ground is not { } point) return false;
+            if (Vector3.Distance(point, sRank) < RequiredDistanceFromS) return false;
+            if (IsValidLandingPoint(point, sRank, players))
+            {
+                clearPoint = point;
+                return true;
+            }
+
+            // A crowd may cover every candidate. A is only the "get near first" leg:
+            // accept the roomiest >=40 m point and let ChooseMicroAdjustedSpot find the
+            // final non-overlapping spot after arrival.
+            var clearance = players.Count == 0
+                ? float.MaxValue
+                : players.Min(other => Vector3.Distance(point, other));
+            if (clearance > bestClearance)
+            {
+                bestClearance = clearance;
+                crowdedFallback = point;
+            }
+            return false;
+        }
+
+        foreach (var radius in new[] { NearbyDistance, 52f, 60f, 70f })
         {
             foreach (var angleOffset in new[] { 0f, 0.45f, -0.45f, 0.9f, -0.9f, 1.57f, -1.57f })
             {
-                var angle = baseAngle + angleOffset;
-                var raw = new Vector3(
-                    sRank.X + MathF.Cos(angle) * radius,
-                    player.Y,
-                    sRank.Z + MathF.Sin(angle) * radius);
-                var ground = snapGround(raw);
-                if (ground is { } point && IsValidLandingPoint(point, sRank, players))
-                    return point;
+                if (TryCandidate(radius, angleOffset, out var clearPoint)) return clearPoint;
             }
         }
+        if (crowdedFallback is not null) return crowdedFallback;
 
+        // If the normal ring had no ground at all (cliffs / map edges), probe a full
+        // circle a little wider before giving up.
+        for (var i = 0; i < 24; i++)
+        {
+            foreach (var radius in new[] { 43f, 48f, 55f, 65f, 75f, 85f, 95f, 105f })
+            {
+                if (TryCandidate(radius, i * MathF.Tau / 24f, out var clearPoint)) return clearPoint;
+            }
+        }
+        if (crowdedFallback is not null) return crowdedFallback;
+        return null;
+    }
+
+    /// <summary>
+    /// Pick a small deterministic XYZ offset around the A/B arrival point. The snapped
+    /// point must not overlap other players and must keep (or increase) the distance
+    /// to the S-rank relative to both the chosen A/B point and the current position.
+    /// </summary>
+    public static Vector3? ChooseMicroAdjustedSpot(Vector3 currentPosition, Vector3 basePoint, Vector3 sRank,
+        IReadOnlyList<Vector3> players, Func<Vector3, Vector3?> snapGround, out string detail)
+    {
+        detail = string.Empty;
+        var referenceDistance = MathF.Max(Vector3.Distance(basePoint, sRank),
+            Vector3.Distance(currentPosition, sRank));
+        var phase = MathF.Abs(currentPosition.X * 0.618f + currentPosition.Z * 0.414f +
+                              basePoint.X * 0.137f + basePoint.Z * 0.293f) % 1f * MathF.Tau;
+        for (var i = 0; i < 24; i++)
+        {
+            var angle = phase + i * GoldenAngle;
+            var radius = 1.6f + (i % 4) * 0.35f;
+            var yOffset = ((i % 5) - 2) * 0.12f;
+            var candidate = new Vector3(
+                currentPosition.X + MathF.Cos(angle) * radius,
+                currentPosition.Y + yOffset,
+                currentPosition.Z + MathF.Sin(angle) * radius);
+            var ground = snapGround(candidate);
+            if (ground is not { } point) continue;
+            if (Vector3.Distance(point, candidate) > MaxGroundSnapShift) continue;
+            var distanceFromS = Vector3.Distance(point, sRank);
+            if (distanceFromS + 0.01f < referenceDistance) continue;
+            if (players.Any(player => Vector3.Distance(point, player) < MinPlayerSeparation)) continue;
+
+            detail = $"XYZ 微调约 {Vector3.Distance(currentPosition, point):0.0} 米" +
+                     $"（距 S 怪 {distanceFromS:0.0} 米，距离不减小、不与玩家重叠）";
+            return point;
+        }
+
+        detail = "没有找到既与其他玩家不重叠、又不减小与 S 怪距离的可落地 XYZ 偏移点";
         return null;
     }
 
@@ -244,46 +273,58 @@ public static class HuntNavexPositioning
             if (Vector3.Distance(point, player) < MinPlayerSeparation) return false;
         return true;
     }
-
-    private static bool IsInCrowdBand(Vector3 point, Vector3 sRank)
-    {
-        var distance = Vector3.Distance(point, sRank);
-        return distance >= RequiredDistanceFromS && distance <= CrowdSearchRadius;
-    }
 }
 
 /// <summary>
-/// Runs after cross-world travel / aetheryte teleport: waits for the target territory
-/// to finish loading, selects a Navex landing point, and starts a managed Navex move.
-/// The single "寻路到附近" switch also runs the crowd-aware in-map selection. When no
-/// usable crowd anchor exists it falls back to a plain safe point at least 60 m from S.
+/// Runs after cross-world travel / aetheryte teleport. Once the target territory is ready,
+/// it first flies to B (the player-saved fixed waiting point for the nearest matching
+/// S / SS / SSMinion spawn point) when one exists, otherwise to A (a nearby safe point at
+/// least 40 m from the target). With the "ignore fixed points" switch it always uses A.
+/// After arriving at A/B it performs one small XYZ offset move that neither overlaps
+/// players nor reduces the distance to the target.
 /// </summary>
 public sealed class HuntNavexService
 {
     private static readonly Vector3 GroundQueryHalfExtents = new(2.5f, 4f, 2.5f);
     private const float MoveTolerance = 1f;
     private const float ArrivalCheckDistance = 2.5f;
+    private const float MicroMoveEpsilon = 0.25f;
+    private static readonly TimeSpan ArrivalSettleDelay = TimeSpan.FromMilliseconds(600);
 
     private readonly NavexIpc ipc;
     private readonly IObjectTable objectTable;
+    private readonly HuntWaitPointService waitPoints;
     private readonly Configuration config;
     private readonly IPluginLog log;
+    private Func<bool> isMounted;
+    private Func<bool> useMountRoulette;
+    private DateTime mountPhaseStartedAt = DateTime.MinValue;
+    private DateTime nextMountActionAt = DateTime.MinValue;
+    private int mountAttempts;
+    private bool mountGaveUpLogged;
     private HuntTravelTarget? pending;
     private DateTime pendingSince;
     private DateTime pendingAttemptAt;
     private bool transitionObserved;
     private Vector3? startPosition;
-    private int pendingAttempts;
+    private int phaseAttempts;
+    private int startedMoves;
+    private bool baseIsFixedPoint;
+    private Vector3 basePoint;
     private ulong activePlanId;
     private Vector3 activeDestination;
     private DateTime activePlanSince;
 
-    public HuntNavexService(NavexIpc ipc, IObjectTable objectTable, Configuration config, IPluginLog log)
+    public HuntNavexService(NavexIpc ipc, IObjectTable objectTable, HuntWaitPointService waitPoints,
+        Configuration config, IPluginLog log, Func<bool>? isMounted = null, Func<bool>? useMountRoulette = null)
     {
         this.ipc = ipc;
         this.objectTable = objectTable;
+        this.waitPoints = waitPoints;
         this.config = config;
         this.log = log;
+        this.isMounted = isMounted ?? (() => Plugin.Condition.Any(ConditionFlag.Mounted));
+        this.useMountRoulette = useMountRoulette ?? this.UseMountRoulette;
     }
 
     public bool IsAvailable => this.ipc.IsAvailable;
@@ -311,8 +352,13 @@ public sealed class HuntNavexService
         this.pendingAttemptAt = this.pendingSince;
         this.transitionObserved = false;
         this.startPosition = this.TryGetPlayerPosition();
-        this.pendingAttempts = 0;
-        this.log.Information("[我不是猎神] 到达后将用 Navex 寻路到 S 怪附近的安全点位");
+        this.startedMoves = 0;
+        this.phaseAttempts = 0;
+        this.mountPhaseStartedAt = DateTime.MinValue;
+        this.nextMountActionAt = DateTime.MinValue;
+        this.mountAttempts = 0;
+        this.mountGaveUpLogged = false;
+        this.log.Information("[我不是猎神] 到达后将按 S 刷新点点位库选择 B 固定点位或 A 附近安全点位，再进行 XYZ 微调");
         return true;
     }
 
@@ -326,7 +372,15 @@ public sealed class HuntNavexService
         this.pending = null;
         this.transitionObserved = false;
         this.startPosition = null;
-        this.pendingAttempts = 0;
+        this.phaseAttempts = 0;
+        this.startedMoves = 0;
+        this.mountPhaseStartedAt = DateTime.MinValue;
+        this.nextMountActionAt = DateTime.MinValue;
+        this.mountAttempts = 0;
+        this.mountGaveUpLogged = false;
+        this.baseIsFixedPoint = false;
+        this.basePoint = default;
+        this.pendingAttemptAt = DateTime.MinValue;
     }
 
     public void Update()
@@ -347,9 +401,9 @@ public sealed class HuntNavexService
 
             if (this.pending is not { } target) return;
             if (!Plugin.PlayerState.IsLoaded) return;
-            if (DateTime.UtcNow - this.pendingSince > TimeSpan.FromMinutes(5))
+            if (DateTime.UtcNow - this.pendingSince > TimeSpan.FromMinutes(10))
             {
-                this.log.Warning("[我不是猎神] 等待传送到达超时，已取消 Navex 自动寻路");
+                this.log.Warning("[我不是猎神] Navex 自动寻路超时，已取消");
                 this.Cancel();
                 return;
             }
@@ -357,11 +411,18 @@ public sealed class HuntNavexService
             var territory = Plugin.ClientState.TerritoryType;
             var between = Plugin.Condition.Any(Dalamud.Game.ClientState.Conditions.ConditionFlag.BetweenAreas,
                 Dalamud.Game.ClientState.Conditions.ConditionFlag.BetweenAreas51);
-            if (territory != target.TerritoryTypeId || between) this.transitionObserved = true;
-            if (this.startPosition is { } start && this.TryGetPlayerPosition() is { } current &&
-                Vector3.Distance(start, current) > 20f)
-                this.transitionObserved = true;
-            if (!this.transitionObserved || between || territory != target.TerritoryTypeId) return;
+            if (this.startedMoves == 0)
+            {
+                if (territory != target.TerritoryTypeId || between) this.transitionObserved = true;
+                if (this.startPosition is { } start && this.TryGetPlayerPosition() is { } current &&
+                    Vector3.Distance(start, current) > 20f)
+                    this.transitionObserved = true;
+                if (!this.transitionObserved || between || territory != target.TerritoryTypeId) return;
+            }
+            else if (between || territory != target.TerritoryTypeId)
+            {
+                return;
+            }
             if (!this.IsCurrentWorld(target.WorldName)) return;
             if (DateTime.UtcNow < this.pendingAttemptAt) return;
             if (!this.ipc.IsAvailable)
@@ -370,9 +431,10 @@ public sealed class HuntNavexService
                 this.pending = null;
                 return;
             }
+            if (this.startedMoves == 0 && !this.EnsureMountedBeforeNavex(DateTime.UtcNow)) return;
             if (!this.ipc.IsReady()) return;
 
-            if (this.TryStartMove(target)) this.pending = null;
+            this.TryStartNextMove(target);
         }
         catch (Exception ex)
         {
@@ -380,64 +442,210 @@ public sealed class HuntNavexService
         }
     }
 
-    private bool TryStartMove(HuntTravelTarget target)
+    private bool EnsureMountedBeforeNavex(DateTime now)
+    {
+        if (this.isMounted()) return true;
+        if (this.mountPhaseStartedAt == DateTime.MinValue)
+        {
+            // Give the freshly loaded zone a moment to finish restoring the player before
+            // sending Mount Roulette. The first action right after BetweenAreas clears can
+            // be accepted by ActionManager but silently discarded by the game.
+            this.mountPhaseStartedAt = now;
+            this.nextMountActionAt = now.AddMilliseconds(800);
+            return false;
+        }
+        if (IsMountInProgress())
+        {
+            this.nextMountActionAt = now.AddMilliseconds(300);
+            return false;
+        }
+
+        if (now - this.mountPhaseStartedAt > TimeSpan.FromSeconds(12))
+        {
+            if (!this.mountGaveUpLogged)
+            {
+                this.mountGaveUpLogged = true;
+                this.log.Warning("[我不是猎神] 等待随机坐骑超过 12 秒，继续 Navex 寻路（已尝试 {Attempts} 次）",
+                    this.mountAttempts);
+            }
+            return true;
+        }
+
+        if (now < this.nextMountActionAt) return false;
+        this.mountAttempts++;
+        var requested = this.useMountRoulette();
+        this.nextMountActionAt = now.AddMilliseconds(900);
+        this.log.Information("[我不是猎神] 请求骑乘随机坐骑，第 {Attempt} 次（accepted={Accepted}）",
+            this.mountAttempts, requested);
+        return false;
+    }
+
+    private static bool IsMountInProgress() =>
+        Plugin.Condition.Any(ConditionFlag.Mounting, ConditionFlag.Mounting71,
+            ConditionFlag.MountOrOrnamentTransition);
+
+    private unsafe bool UseMountRoulette()
+    {
+        try
+        {
+            var actionManager = FFXIVClientStructs.FFXIV.Client.Game.ActionManager.Instance();
+            if (actionManager == null) return false;
+            return actionManager->UseAction(FFXIVClientStructs.FFXIV.Client.Game.ActionType.GeneralAction, 9u);
+        }
+        catch (Exception ex)
+        {
+            this.log.Debug(ex, "[我不是猎神] 使用随机坐骑 Action 失败");
+            return false;
+        }
+    }
+
+    private string BaseLabel => this.baseIsFixedPoint ? "固定点位 B" : "附近安全点位 A";
+
+    private void TryStartNextMove(HuntTravelTarget target)
     {
         var localPlayer = this.objectTable.LocalPlayer;
-        if (localPlayer is null) return false;
+        if (localPlayer is null) return;
         var playerPosition = localPlayer.Position;
         var nearbyPlayers = this.ReadNearbyPlayerPositions(localPlayer);
-        this.pendingAttempts++;
+        this.phaseAttempts++;
 
-        var destination = HuntNavexPositioning.ChooseCrowdSpot(target.WorldPosition, nearbyPlayers,
-            this.SnapGround, out var detail);
-        if (destination is null)
+        if (this.startedMoves == 0)
         {
+            this.TryStartInitialMove(target, playerPosition, nearbyPlayers);
+            return;
+        }
+
+        if (this.startedMoves == 1)
+        {
+            this.TryStartMicroMove(target, playerPosition, nearbyPlayers);
+            return;
+        }
+
+        this.pending = null;
+    }
+
+    private void TryStartInitialMove(HuntTravelTarget target, Vector3 playerPosition,
+        IReadOnlyList<Vector3> nearbyPlayers)
+    {
+        // Only S / SS use the spawn-point library. SSMinion / A / B use A only.
+        var canUseFixedPoint = !this.config.HuntNavexIgnoreFixedPoints &&
+                               HuntWaitPointService.IsFixedPointRank(target.Rank);
+        var fixedPoint = canUseFixedPoint ? this.waitPoints.FindFixedPointForTarget(target) : null;
+        Vector3? destination;
+        string detail;
+        if (fixedPoint is not null && HuntNavexPositioning.IsValidWorldPosition(fixedPoint.WorldPosition))
+        {
+            destination = fixedPoint.WorldPosition;
+            detail = $"固定点位 B {fixedPoint.WorldPosition}";
+            this.baseIsFixedPoint = true;
+        }
+        else
+        {
+            this.baseIsFixedPoint = false;
             destination = HuntNavexPositioning.ChooseSimpleSafeSpot(target.WorldPosition, playerPosition,
                 nearbyPlayers, this.SnapGround);
             detail = destination is { } safe
-                ? $"未找到可用人群锚点，改用距 S 怪 {Vector3.Distance(safe, target.WorldPosition):0.0} 米的安全点位"
-                : "没有找到距 S 怪 60 米以上、且不与其他玩家重叠的可落地附近点位";
+                ? $"附近安全点位 A（距 S 怪 {Vector3.Distance(safe, target.WorldPosition):0.0} 米）"
+                : "没有找到距 S 怪 40 米以上的可落地附近安全点位 A";
         }
 
         if (destination is null)
         {
             this.pendingAttemptAt = DateTime.UtcNow.AddSeconds(1);
-            if (this.pendingAttempts >= 5)
+            if (this.phaseAttempts >= 5)
             {
                 this.log.Warning("[我不是猎神] {Detail}，已停止尝试 Navex 自动寻路", detail);
                 this.TryChat("[我不是猎神] 自动寻路未开始：" + detail);
                 this.pending = null;
+                this.phaseAttempts = 0;
             }
-            return false;
+            return;
         }
 
         var destinationValue = destination.Value;
         if (Vector3.Distance(playerPosition, destinationValue) <= ArrivalCheckDistance)
         {
-            this.log.Information("[我不是猎神] 已在 Navex 安全点位附近，无需重复寻路：{Detail}", detail);
-            this.pending = null;
-            return true;
+            this.basePoint = destinationValue;
+            this.startedMoves = 1;
+            this.phaseAttempts = 0;
+            this.pendingAttemptAt = DateTime.UtcNow + ArrivalSettleDelay;
+            this.log.Information("[我不是猎神] 已位于{Detail}，稍后执行 XYZ 微调", detail);
+            return;
         }
 
         var planId = this.ipc.MoveTo(destinationValue, MoveTolerance);
         if (planId == 0)
         {
             this.pendingAttemptAt = DateTime.UtcNow.AddSeconds(1);
-            if (this.pendingAttempts >= 5)
+            if (this.phaseAttempts >= 5)
             {
-                this.log.Warning("[我不是猎神] Navex 无法规划到安全点位的路线，已停止尝试");
+                this.log.Warning("[我不是猎神] Navex 无法规划到{Detail}的路线，已停止尝试", detail);
                 this.TryChat("[我不是猎神] 自动寻路未开始：Navex 无法规划路线");
                 this.pending = null;
+                this.phaseAttempts = 0;
             }
-            return false;
+            return;
+        }
+
+        this.basePoint = destinationValue;
+        this.activePlanId = planId;
+        this.activeDestination = destinationValue;
+        this.activePlanSince = DateTime.UtcNow;
+        this.startedMoves = 1;
+        this.phaseAttempts = 0;
+        this.log.Information("[我不是猎神] Navex 前往{Detail}，目标 {Destination}", detail, destinationValue);
+        this.TryChat($"[我不是猎神] Navex 前往{detail}");
+    }
+
+    private void TryStartMicroMove(HuntTravelTarget target, Vector3 playerPosition,
+        IReadOnlyList<Vector3> nearbyPlayers)
+    {
+        var destination = HuntNavexPositioning.ChooseMicroAdjustedSpot(playerPosition, this.basePoint,
+            target.WorldPosition, nearbyPlayers, this.SnapGround, out var detail);
+        if (destination is null)
+        {
+            this.pendingAttemptAt = DateTime.UtcNow.AddSeconds(1);
+            if (this.phaseAttempts >= 5)
+            {
+                this.log.Information("[我不是猎神] {Detail}；停在{Base}", detail, this.BaseLabel);
+                this.TryChat($"[我不是猎神] 未找到可用的 XYZ 微调点，停在{this.BaseLabel}");
+                this.pending = null;
+                this.phaseAttempts = 0;
+            }
+            return;
+        }
+
+        var destinationValue = destination.Value;
+        if (Vector3.Distance(playerPosition, destinationValue) <= MicroMoveEpsilon)
+        {
+            this.log.Information("[我不是猎神] {Detail}，已位于微调点", detail);
+            this.TryChat("[我不是猎神] XYZ 微调完成");
+            this.pending = null;
+            this.phaseAttempts = 0;
+            return;
+        }
+
+        var planId = this.ipc.MoveTo(destinationValue, MoveTolerance);
+        if (planId == 0)
+        {
+            this.pendingAttemptAt = DateTime.UtcNow.AddSeconds(1);
+            if (this.phaseAttempts >= 5)
+            {
+                this.log.Warning("[我不是猎神] Navex 无法规划 XYZ 微调路线，已停止尝试");
+                this.TryChat($"[我不是猎神] 未能开始 XYZ 微调，停在{this.BaseLabel}");
+                this.pending = null;
+                this.phaseAttempts = 0;
+            }
+            return;
         }
 
         this.activePlanId = planId;
         this.activeDestination = destinationValue;
         this.activePlanSince = DateTime.UtcNow;
-        this.log.Information("[我不是猎神] Navex 已开始寻路：{Detail}，目标 {Destination}", detail, destinationValue);
-        this.TryChat($"[我不是猎神] Navex 已开始寻路，{detail}");
-        return true;
+        this.startedMoves = 2;
+        this.phaseAttempts = 0;
+        this.log.Information("[我不是猎神] Navex 执行 XYZ 微调：{Detail}，目标 {Destination}", detail, destinationValue);
+        this.TryChat($"[我不是猎神] Navex 开始 XYZ 微调：{detail}");
     }
 
     private void UpdateActivePlan()
@@ -459,8 +667,16 @@ public sealed class HuntNavexService
         var arrived = state == 5 || (state is null or 0 && arrivedByPosition);
         if (arrived)
         {
-            this.log.Information("[我不是猎神] Navex 已到达安全点位：{Destination}", this.activeDestination);
-            this.TryChat("[我不是猎神] 已到达安全点位");
+            if (this.startedMoves == 1)
+            {
+                this.log.Information("[我不是猎神] 已到达{Base}：{Destination}", this.BaseLabel, this.activeDestination);
+                this.TryChat($"[我不是猎神] 已到达{this.BaseLabel}，开始 XYZ 微调");
+            }
+            else
+            {
+                this.log.Information("[我不是猎神] XYZ 微调完成：{Destination}", this.activeDestination);
+                this.TryChat("[我不是猎神] XYZ 微调完成，已在安全等待点位");
+            }
         }
         else
         {
@@ -470,6 +686,17 @@ public sealed class HuntNavexService
 
         this.ipc.StopAndRelease(this.activePlanId);
         this.activePlanId = 0;
+        this.phaseAttempts = 0;
+        if (!arrived)
+        {
+            this.pending = null;
+            return;
+        }
+
+        if (this.startedMoves == 1)
+            this.pendingAttemptAt = DateTime.UtcNow + ArrivalSettleDelay;
+        else if (this.startedMoves == 2)
+            this.pending = null;
     }
 
     private List<Vector3> ReadNearbyPlayerPositions(IPlayerCharacter localPlayer)

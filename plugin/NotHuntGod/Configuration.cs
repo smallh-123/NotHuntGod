@@ -14,7 +14,13 @@ public sealed class Configuration : IPluginConfiguration
 
     public bool HuntNavexPathToNearbyEnabled { get; set; }
 
+    public bool HuntNavexIgnoreFixedPoints { get; set; }
+
+    public List<HuntWaitPoint> HuntNavexFixedPoints { get; set; } = [];
+
     public List<uint> FavoriteAchievements { get; set; } = [];
+
+    public List<HuntAchievementCacheEntry> HuntAchievementCache { get; set; } = [];
 
     public bool HuntAlertsEnabled { get; set; }
 

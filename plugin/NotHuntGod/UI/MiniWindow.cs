@@ -103,6 +103,15 @@ public sealed class MiniWindow : Window
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip("立刻退出当前队伍（不会解散队伍）。队长正在招募时会先结束招募再退队。");
         }
+        ImGui.SameLine();
+        if (ImGui.SmallButton("设为固定点位##nhg_mini_set_wait_point"))
+        {
+            Plugin.WaitPoints.TryRecordNearby(this.controller.AllLiveSightings, this.controller.CurrentWorldId,
+                out var waitPointMessage);
+            Plugin.ChatGui.Print("[我不是猎神] " + waitPointMessage);
+        }
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("当附近有存活的 S / SS 时，把当前位置记录为离你最近的对应刷新点的固定等待点位。SS小怪、A、B 级不使用点位库。");
         ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX() + 12f, ImGui.GetWindowWidth() - 72f));
         if (ImGui.SmallButton("主界面##nhg_mini_main"))
             this.openMain();
@@ -251,15 +260,21 @@ public sealed class MiniWindow : Window
             var lowHp = s.Progress is > 0 and < 30;
             dl.AddText(new Vector2(x + 2f, y), Theme.U32(lowHp ? Theme.Danger : Theme.Text), $"HP {s.Progress}%");
 
+            var target = this.controller.TravelTarget(s);
             if (clicked)
-            {
-                var target = this.controller.TravelTarget(s);
-                Plugin.EchoHunt(s.Rank, name, s.Progress, target.TerritoryName, target.WorldName,
-                    target.TerritoryTypeId, target.MapId, target.X, target.Y);
                 Plugin.Travel.TravelTo(this.controller.CurrentWorld, target, out _);
+            if (rightClicked)
+            {
+                if (ImGui.GetIO().KeyShift)
+                {
+                    if (hunt is not null) this.openDetail(hunt);
+                }
+                else
+                {
+                    Plugin.EchoHunt(s.Rank, name, s.Progress, target.TerritoryName, target.WorldName,
+                        target.TerritoryTypeId, target.MapId, target.X, target.Y);
+                }
             }
-            if (rightClicked && hunt is not null)
-                this.openDetail(hunt);
 
             if (hovered)
             {
@@ -267,7 +282,8 @@ public sealed class MiniWindow : Window
                           $"X:{s.X:0.0} Y:{s.Y:0.0} · 剩余血量 {s.Progress}%\n";
                 if (reach is not null)
                     tip += $"{reach.Label}：{reach.Reason}\n";
-                tip += "左键：默语坐标链接 + 最近以太之晶传送 · " + (hunt is not null ? "右键：打开详情并切回主界面" : "右键：该等阶暂无独立详情");
+                tip += "左键：最近以太之晶传送 · 右键：默语坐标链接" +
+                       (hunt is not null ? " · Shift+右键：打开详情并切回主界面" : string.Empty);
                 ImGui.SetTooltip(tip);
             }
 

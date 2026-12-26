@@ -63,6 +63,12 @@ public sealed class Plugin : IDalamudPlugin
     /// <summary>Cross-server Lifestream change + nearest-aetheryte AetheryteLinkInChat coordination.</summary>
     public static HuntTravelService Travel { get; private set; } = null!;
 
+    /// <summary>Static S-rank spawn-point library (47 open-world maps, S spawn points only).</summary>
+    public static HuntSpawnPointLibrary SpawnPointLibrary { get; private set; } = null!;
+
+    /// <summary>Player-recorded fixed S waiting points, keyed by the nearest spawn point.</summary>
+    public static HuntWaitPointService WaitPoints { get; private set; } = null!;
+
     /// <summary>Hunt achievement catalog + completion/progress state + favourite persistence.</summary>
     public static HuntAchievementService Achievements { get; private set; } = null!;
 
@@ -101,8 +107,23 @@ public sealed class Plugin : IDalamudPlugin
         var dataPath = Path.Combine(pluginDirectory, "Data", "hunts.json");
         var worldsPath = Path.Combine(pluginDirectory, "Data", "worlds.json");
         var mobsPath = Path.Combine(pluginDirectory, "Data", "mobs.json");
+        var spawnPointsPath = Path.Combine(pluginDirectory, "Data", "s_spawn_points.json");
+        var ssSpawnPointsPath = Path.Combine(pluginDirectory, "Data", "ss_spawn_points.json");
         var worlds = WorldCatalog.Load(worldsPath);
         var mobs = MobCatalog.Load(mobsPath);
+        try
+        {
+            SpawnPointLibrary = HuntSpawnPointLibrary.Combine(
+                HuntSpawnPointLibrary.Load(spawnPointsPath),
+                HuntSpawnPointLibrary.Load(ssSpawnPointsPath));
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "[我不是猎神] 读取 S / SS 刷新点点位库失败，固定等待点位功能暂不可用");
+            SpawnPointLibrary = HuntSpawnPointLibrary.Empty();
+        }
+        WaitPoints = new HuntWaitPointService(SpawnPointLibrary, this.Config, DataManager, ObjectTable,
+            ClientState, Log);
 
         this.Controller = new HuntController(dataPath, worlds, mobs, this.Config);
         this.Live = new LiveHuntClient(worlds, mobs, PluginInterface, DataManager, Log);
@@ -112,7 +133,7 @@ public sealed class Plugin : IDalamudPlugin
         PartyLeave = new PartyLeaveService(this.Config, PartyList, PlayerState, Condition, GameGui, ChatGui, Log);
         Achievements = new HuntAchievementService(Path.Combine(pluginDirectory, "Data", "achievements.json"), this.Config, Log);
         Lifestream = new LifestreamIpc(PluginInterface, Log);
-        var navex = new HuntNavexService(new NavexIpc(PluginInterface, Log), ObjectTable, this.Config, Log);
+        var navex = new HuntNavexService(new NavexIpc(PluginInterface, Log), ObjectTable, WaitPoints, this.Config, Log);
         Travel = new HuntTravelService(Lifestream, new AetheryteLinkIpc(PluginInterface, Log), navex, Log);
         var achievementWindow = new AchievementWindow(Achievements);
         this.AchievementsWindow = achievementWindow;
@@ -195,6 +216,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         Framework.Update -= this.OnFrameworkUpdate;
         Travel.Dispose();
+        Achievements.FlushCache();
         this.Live.Dispose();
         PartyLeave.CancelPending();
         Alerts.Dispose();
@@ -390,12 +412,14 @@ public sealed class Plugin : IDalamudPlugin
             var lines = new[]
             {
                 $"time: {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}",
-            $"plugin: 我不是猎神 v0.4.00 (live OmniToolbox HuntShare IPC; S-class includes SS/SSMinion, Lifestream left-click uses aetheryte world visit incl. 7.58+ cross-DC worlds, Echo line `S name HP N% territory<flower>server`)",
+            $"plugin: 我不是猎神 v0.4.05 (live OmniToolbox HuntShare IPC; S-class includes SS/SSMinion, Lifestream left-click uses aetheryte world visit incl. 7.58+ cross-DC worlds, Echo line `S name HP N% territory<flower>server`)",
                 $"pluginDirectory: {pluginDirectory}",
                 $"hunts: {this.Controller.Hunts.Count} (active {this.Controller.Hunts.Count(h => h.Active)}, idle {this.Controller.Hunts.Count(h => !h.Active)})",
                 $"data: {dataPath} (exists={File.Exists(dataPath)})",
                 $"worlds: {worldsPath} (count {this.Controller.Worlds.Count})",
                 $"mobs: {mobsPath} (count {this.Controller.Mobs.All.Count})",
+                $"spawn_points: {SpawnPointLibrary.TerritoryCount} territories / {SpawnPointLibrary.PointCount} points (S/SS)",
+                $"fixed_wait_points: {WaitPoints.SavedCount}",
                 $"live: {LiveHuntClient.SourceName}",
                 $"icons: {this.Icons.Directory}",
                 $"window: {this.MainWindow.IsOpen}",

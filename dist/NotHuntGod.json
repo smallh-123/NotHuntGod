@@ -2,7 +2,7 @@
   "Author": "smallh-123",
   "Name": "我不是猎神",
   "InternalName": "NotHuntGod",
-  "AssemblyVersion": "0.4.0.0",
+  "AssemblyVersion": "0.4.5.0",
   "Description": "逆转时间，重启狩猎",
   "ApplicableVersion": "any",
   "RepoUrl": "https://github.com/smallh-123/NotHuntGod",
@@ -20,6 +20,6 @@
   "CanUnloadAsync": false,
   "LoadPriority": 0,
   "Punchline": "逆转时间，重启狩猎",
-  "Changelog": "1.新增寻路到附近 2.部分文本优化",
+  "Changelog": "优化了坐标输出，优化了寻路到s怪的距离控制",
   "AcceptsFeedback": true
 }

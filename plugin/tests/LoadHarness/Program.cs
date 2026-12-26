@@ -167,6 +167,11 @@ try
     var hunts = (System.Collections.ICollection)controller.GetType().GetProperty("Hunts")!.GetValue(controller)!;
     if (hunts.Count != 47) throw new InvalidOperationException("hunts count " + hunts.Count);
     Console.WriteLine("ok - controller loaded 47 hunts");
+    var spawnPointData = pluginType.GetProperty("SpawnPointLibrary", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)!;
+    if ((int)spawnPointData.GetType().GetProperty("TerritoryCount")!.GetValue(spawnPointData)! != 47 ||
+        (int)spawnPointData.GetType().GetProperty("PointCount")!.GetValue(spawnPointData)! != 824)
+        throw new InvalidOperationException("spawn point libraries did not load 47 maps / 824 S+SS points");
+    Console.WriteLine("ok - S/SS spawn point library loaded: 47 maps / 824 points (no SSMinion library)");
     foreach (var windowName in new[] { "MainWindow", "MiniWindow", "Settings" })
     {
         if (pluginType.GetProperty(windowName)?.GetValue(plugin) is null)
@@ -227,6 +232,32 @@ try
     if (favouriteCount != 1) throw new InvalidOperationException("favourite count " + favouriteCount);
     toggleFavorite.Invoke(achievementService, new object[] { 964u });
     Console.WriteLine("ok - favourite toggle adds/removes an achievement for main/mini display");
+
+    // Reload resilience: the last-known achievement progress is restored immediately
+    // instead of showing "未完成" while the game re-answers progress requests.
+    var cacheConfig = Activator.CreateInstance(pluginConfig.GetType())!;
+    var cacheEntryType = assembly.GetType("NotHuntGod.HuntAchievementCacheEntry")!;
+    var cacheEntry = Activator.CreateInstance(cacheEntryType)!;
+    cacheEntryType.GetProperty("Id")!.SetValue(cacheEntry, 2996u);
+    cacheEntryType.GetProperty("Current")!.SetValue(cacheEntry, 1443u);
+    cacheEntryType.GetProperty("Max")!.SetValue(cacheEntry, 2000u);
+    cacheEntryType.GetProperty("Completed")!.SetValue(cacheEntry, false);
+    var cacheList = (System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(cacheEntryType))!;
+    cacheList.Add(cacheEntry);
+    cacheConfig.GetType().GetProperty("HuntAchievementCache")!.SetValue(cacheConfig, cacheList);
+    var cachedAchievementService = Activator.CreateInstance(achievementService.GetType(),
+        Path.Combine(pluginDirectory, "Data", "achievements.json"), cacheConfig, pluginLog)!;
+    var cachedAchievement = ((System.Collections.IEnumerable)cachedAchievementService.GetType().GetProperty("All")!
+        .GetValue(cachedAchievementService)!).Cast<object>().Single(a =>
+        (uint)a.GetType().GetProperty("Id")!.GetValue(a)! == 2996u);
+    var cachedLabel = (string)cachedAchievementService.GetType().GetMethod("CompactLabel")!
+        .Invoke(cachedAchievementService, new[] { cachedAchievement })!;
+    cachedAchievementService.GetType().GetMethod("RequestProgressRefresh")!.Invoke(cachedAchievementService, null);
+    var refreshedLabel = (string)cachedAchievementService.GetType().GetMethod("CompactLabel")!
+        .Invoke(cachedAchievementService, new[] { cachedAchievement })!;
+    if (cachedLabel != "晓月A级精英杀手3 1443/2000" || refreshedLabel != cachedLabel)
+        throw new InvalidOperationException("achievement progress cache did not survive reload / refresh: " + cachedLabel);
+    Console.WriteLine("ok - cached achievement progress survives reload and progress refresh");
 
     var alerts = pluginType.GetProperty("Alerts", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)
                  ?? throw new InvalidOperationException("Plugin.Alerts was not initialized");
@@ -450,11 +481,24 @@ try
 
     // Navex linkage: when "寻路到附近" is enabled, a successful same-world teleport
     // only arms the follow-up. Once the between-areas transition finishes, the service
-    // picks a point >= 60 m from the S-rank and calls Navex.Move.To (Hybrid).
+    // uses A (>= 40 m nearby safe point) when no fixed B point exists, then after arrival
+    // makes one small XYZ micro-adjust that avoids players and does not get closer to S.
     var navexConfig = pluginType.GetProperty("Config")!.GetValue(plugin)!;
     var pathToNearbyProperty = navexConfig.GetType().GetProperty("HuntNavexPathToNearbyEnabled")!;
     var oldPathToNearby = (bool)pathToNearbyProperty.GetValue(navexConfig)!;
     pathToNearbyProperty.SetValue(navexConfig, true);
+    var navexService = travel.GetType().GetField("navex", BindingFlags.NonPublic | BindingFlags.Instance)!
+        .GetValue(travel)!;
+    var navexMountedForTest = false;
+    var navexMountRouletteCalls = 0;
+    navexService.GetType().GetField("isMounted", BindingFlags.NonPublic | BindingFlags.Instance)!
+        .SetValue(navexService, new Func<bool>(() => navexMountedForTest));
+    navexService.GetType().GetField("useMountRoulette", BindingFlags.NonPublic | BindingFlags.Instance)!
+        .SetValue(navexService, new Func<bool>(() =>
+        {
+            navexMountRouletteCalls++;
+            return true;
+        }));
 
     var oldObjectTableCustom = ((Stub)(object)objectTable).Custom;
     var oldPlayerStateCustomForNavex = ((Stub)(object)playerState).Custom;
@@ -502,6 +546,7 @@ try
     navexTargetType.GetProperty("WorldX")!.SetValue(navexTarget, 100f);
     navexTargetType.GetProperty("WorldY")!.SetValue(navexTarget, 10f);
     navexTargetType.GetProperty("WorldZ")!.SetValue(navexTarget, 100f);
+    navexTargetType.GetProperty("Rank")!.SetValue(navexTarget, "S");
 
     ipcActions.Clear();
     var navexTravelArgs = new object?[] { "神意之地", navexTarget, null };
@@ -513,13 +558,27 @@ try
         throw new InvalidOperationException("Navex move started before the teleport transition finished");
     betweenAreas = false;
     travel.GetType().GetMethod("Update")!.Invoke(travel, null);
+    if (navexMountRouletteCalls != 0 || ipcActions.Any(a => a.Name == "Navex.Move.To"))
+        throw new InvalidOperationException("Navex sent a mount action before the post-load settle delay");
+    Thread.Sleep(850);
+    travel.GetType().GetMethod("Update")!.Invoke(travel, null);
+    if (navexMountRouletteCalls != 1 || ipcActions.Any(a => a.Name == "Navex.Move.To"))
+        throw new InvalidOperationException("Navex did not request the random mount before moving after teleport");
+    Thread.Sleep(950);
+    travel.GetType().GetMethod("Update")!.Invoke(travel, null);
+    if (navexMountRouletteCalls != 2 || ipcActions.Any(a => a.Name == "Navex.Move.To"))
+        throw new InvalidOperationException("Navex did not retry Mount Roulette while still unmounted");
+    Console.WriteLine("ok - after teleport loading finishes Navex retries random mount before any movement");
+    navexMountedForTest = true;
+    travel.GetType().GetMethod("Update")!.Invoke(travel, null);
     var navexMoveCall = ipcActions.LastOrDefault(a => a.Name == "Navex.Move.To");
     if (navexMoveCall.Name is null || navexMoveCall.Args is not { Length: 3 } navexMoveArgs ||
         (int)navexMoveArgs[1]! != 0 || MathF.Abs((float)navexMoveArgs[2]!) > 2f)
         throw new InvalidOperationException("Navex.Move.To was not called in Hybrid mode after arrival");
-    if (System.Numerics.Vector3.Distance(navexDestination, new System.Numerics.Vector3(100f, 10f, 100f)) < 60f)
-        throw new InvalidOperationException("Navex destination was closer than 60 m to the S-rank");
-    Console.WriteLine("ok - Navex follow-up starts only after teleport arrival and picks a >= 60 m safe point");
+    if (System.Numerics.Vector3.Distance(navexDestination, new System.Numerics.Vector3(100f, 10f, 100f)) < 40f)
+        throw new InvalidOperationException("Navex destination was closer than 40 m to the S-rank");
+    var initialNearbyDestination = navexDestination;
+    Console.WriteLine("ok - Navex first walks to the >= 40 m nearby point only after teleport arrival");
 
     ipcActions.Clear();
     navexCurrentPlan = 0;
@@ -528,10 +587,57 @@ try
     if (!ipcActions.Any(a => a.Name == "Navex.Plan.Release") ||
         !ipcActions.Any(a => a.Name == "Navex.Move.Stop"))
         throw new InvalidOperationException("Navex plan was not released after arriving");
-    var navexService = travel.GetType().GetField("navex", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(travel)!;
     if ((bool)navexService.GetType().GetProperty("HasActiveNavigation")!.GetValue(navexService)!)
         throw new InvalidOperationException("Navex navigation did not clear after arrival");
-    Console.WriteLine("ok - Navex navigation clears and releases its plan after reaching the safe point");
+    Console.WriteLine("ok - Navex releases the A/B point plan after arriving, then starts the XYZ micro-adjust phase");
+
+    var navexOtherId = 2UL;
+    foreach (var densePosition in new[]
+             {
+                 new System.Numerics.Vector3(160f, 10f, 100f),
+                 new System.Numerics.Vector3(161f, 10f, 100f),
+                 new System.Numerics.Vector3(161f, 10f, 101f),
+                 new System.Numerics.Vector3(162f, 10f, 99f),
+             })
+    {
+        var positionCopy = densePosition;
+        var battleCharacter = Stub.Create<IBattleChara>();
+        var battleCharacterId = navexOtherId++;
+        ((Stub)(object)battleCharacter).Custom = (method, _) => method.Name switch
+        {
+            "get_Position" => (true, (object?)positionCopy),
+            "get_GameObjectId" => (true, (object?)battleCharacterId),
+            _ => (false, null),
+        };
+        navexPlayerObjects.Add(battleCharacter);
+    }
+
+    Thread.Sleep(650);
+    ipcActions.Clear();
+    travel.GetType().GetMethod("Update")!.Invoke(travel, null);
+    var microMoveCall = ipcActions.LastOrDefault(a => a.Name == "Navex.Move.To");
+    if (microMoveCall.Name is null || microMoveCall.Args is not { Length: 3 } microMoveArgs)
+        throw new InvalidOperationException("Navex did not start the XYZ micro-adjust after arriving at A");
+    var microDestination = (System.Numerics.Vector3)microMoveArgs[0]!;
+    var initialNearbyDistance = System.Numerics.Vector3.Distance(initialNearbyDestination,
+        new System.Numerics.Vector3(100f, 10f, 100f));
+    if (System.Numerics.Vector3.Distance(microDestination, initialNearbyDestination) <= 1f ||
+        System.Numerics.Vector3.Distance(microDestination, new System.Numerics.Vector3(100f, 10f, 100f)) + 0.01f < initialNearbyDistance ||
+        navexPlayerObjects.Any(p => System.Numerics.Vector3.Distance(microDestination, p.Position) < 1f))
+        throw new InvalidOperationException("XYZ micro-adjust overlapped a player or reduced the distance from S");
+    Console.WriteLine("ok - only after arriving at A does Navex make a small XYZ micro-adjust (no overlap, no distance loss)");
+
+    navexCurrentPlan = 0;
+    navexPlayerPosition = microDestination;
+    travel.GetType().GetMethod("Update")!.Invoke(travel, null);
+    Thread.Sleep(650);
+    ipcActions.Clear();
+    travel.GetType().GetMethod("Update")!.Invoke(travel, null);
+    if (ipcActions.Any(a => a.Name == "Navex.Move.To"))
+        throw new InvalidOperationException("Navex moved again after completing the one-shot XYZ micro-adjust");
+    if (navexService.GetType().GetField("pending", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(navexService) is not null)
+        throw new InvalidOperationException("Navex pending state was not cleared after the micro-adjust arrived");
+    Console.WriteLine("ok - after reaching the XYZ micro-adjust point Navex stops and clears its pending state");
 
     pathToNearbyProperty.SetValue(navexConfig, oldPathToNearby);
     ((Stub)(object)objectTable).Custom = oldObjectTableCustom;

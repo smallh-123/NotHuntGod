@@ -1,12 +1,12 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
 
   <PropertyGroup>
-    <Version>0.4.00</Version>
+    <Version>0.4.05</Version>
     <Author>smallh-123</Author>
     <Name>我不是猎神</Name>
     <Punchline>逆转时间，重启狩猎</Punchline>
     <Description>逆转时间，重启狩猎</Description>
-    <Changelog>1.新增寻路到附近 2.部分文本优化</Changelog>
+    <Changelog>优化了坐标输出，优化了寻路到s怪的距离控制</Changelog>
     <RepoUrl>https://github.com/smallh-123/NotHuntGod</RepoUrl>
     <Tags>hunt;hunts;s-rank;狩猎;S怪;47</Tags>
 
@@ -38,6 +38,12 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Data\achievements.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Data\s_spawn_points.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Data\ss_spawn_points.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Assets\marks\*.webp">

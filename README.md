@@ -2,9 +2,9 @@
 
 > 逆转时间，重启狩猎
 
-面向 **FFXIV 国服（卫月 / XIVLauncherCN + Dalamud API 15）** 的狩猎插件。v0.4.00 的实时数据来自 **OmniToolbox 狩猎播报的本地 IPC**（`OmniToolbox.Hunt.GetSnapshot`、`OmniToolbox.Hunt.Updated` / `Event`），不再轮询 Garland Nest HTTP API。
+面向 **FFXIV 国服（卫月 / XIVLauncherCN + Dalamud API 15）** 的狩猎插件。v0.4.05 的实时数据来自 **OmniToolbox 狩猎播报的本地 IPC**（`OmniToolbox.Hunt.GetSnapshot`、`OmniToolbox.Hunt.Updated` / `Event`），不再轮询 Garland Nest HTTP API。
 
-**当前版本：v0.4.00** ｜ **Dalamud API 15** ｜ **.NET 10**
+**当前版本：v0.4.05** ｜ **Dalamud API 15** ｜ **.NET 10**
 
 ![我不是猎神 HTML 交互原型主界面（演示数据，不是 DLL 的实机截图）](预览.png)
 
@@ -15,8 +15,9 @@
 - **实时狩猎列表（OmniToolbox 本地 IPC）**：通过 OmniToolbox 的狩猎播报读取 A / B / S / SS / SS 小怪的存活目击，并订阅 `Updated` / `Event` 事件；每 10 秒补读一次本地 IPC 快照作为兜底。支持等阶 / 版本多选和关键词搜索。
 - **S怪图鉴**：47 只常规 S 级怪物图鉴，带怪物外形图、搜索、状态筛选和排序；SS / SS 小怪 6 只的资料与最近记录在顶栏的独立窗口打开。
 - **存活状态**：界面状态统一显示为「存活」，并保留同服 / 跨服 / 信息较旧等提示。首次目击起超过 30 分钟仍未收到击杀信息的存活目击会自动从实时列表清除；信息过旧判定已延长到 5 分钟。
-- **默语坐标链接 + 传送**：左键点击存活目击会向默语（Echo）输出带原生地图链接（MapLinkPayload）的 `S 名称 HP N% 区域服务器`，并通过 Lifestream 的公共 IPC 发起前往目标服务器 / 区域以太之晶的请求；安装 Divination.AetheryteLinkInChat 时优先用它的“最近以太之晶”逻辑。需要自行安装并启用 Lifestream，传送不会自动跑到坐标点。
-- **寻路到附近（Navex 联动）**：在设置「出发条件」里开启「寻路到附近（Navex 联动）」（默认关闭）。跨服 / 传送完成后，自动请 Navex 寻路到距 S 怪 60 米以上的安全点位；会遍历 S 怪周围 60–150 米内的玩家，选密集处的一名玩家作锚点并做 XYZ 小偏移避免重叠，找不到人群时改用普通安全点位。需安装并启用 Navex。
+- **传送 + 默语坐标链接**：左键点击存活目击，通过 Lifestream 的公共 IPC 请求传送到目标服务器 / 区域以太之晶（含跨服）；安装 Divination.AetheryteLinkInChat 时优先用它的“最近以太之晶”逻辑。右键点击输出带原生地图链接（MapLinkPayload）的 `S 名称 HP N% 区域服务器` 到默语（Echo）；**Shift+右键**打开 S 级详情。需要自行安装并启用 Lifestream，传送不会自动跑到坐标点。
+- **寻路到附近（Navex 联动）**：在设置「出发条件」里开启「寻路到附近（Navex 联动）」（默认关闭）。跨服 / 传送完成后（会等待加载画面结束），自动请 Navex 按目标位置匹配 S / SS 刷新点库（47 张野外地图、806 个 S 点、18 个 SS 点）；有对应刷新点的固定等待点位 B 就前往 B，否则前往距目标 40 米以上的附近安全点位 A。A 优先选无人点，候选点有人也先过去，到达后再沿 XYZ 做小幅微调（不与其他玩家重叠、不减小与 S 怪的距离）。SS 小怪 / A / B 级只用 A；可勾选「无视所有固定点位，只执行 A 附近安全点位」。需安装并启用 Navex。
+- **固定等待点位（Navex）**：设置「出发条件」可按当前位置的最近 S / SS 刷新点一键录入或清除固定等待点位；主界面和精简小窗顶栏也有「设为固定点位」按钮（附近有存活 S / SS 时生效）。
 - **成就监控**：列出游戏「怪物狩猎」分类的 67 个成就及进度，可收藏；击杀后会自动刷新对应成就进度。
 - **一键招募**：主界面顶部和精简模式小窗都有「一键招募」按钮；在设置里配置留言、本服招募和“一席限青魔且平均装备品级 531 以上”等条件后，可自动填写并提交游戏原生怪物狩猎招募。
 - **一键退队**：主界面和精简窗的「一键招募」旁显示「一键退队」按钮（默认显示，可在设置「一键招募」页关闭）。退队不会解散队伍；若你正以队长身份招募队员，会先结束自己的招募再退出。
@@ -37,11 +38,11 @@
 https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/pluginmaster.json
 ```
 
-索引文件为 [`pluginmaster.json`](pluginmaster.json)；其中的安装 / 更新链接指向本仓库的 [v0.4.00 Release](https://github.com/smallh-123/NotHuntGod/releases/tag/v0.4.00)。
+索引文件为 [`pluginmaster.json`](pluginmaster.json)；其中的安装 / 更新链接指向本仓库的 [v0.4.05 Release](https://github.com/smallh-123/NotHuntGod/releases/tag/v0.4.05)。
 
 ### 方式二：下载 Release 压缩包（手动安装）
 
-1. 打开 [Releases](https://github.com/smallh-123/NotHuntGod/releases/latest)，下载最新的 `NotHuntGod-0.4.00.zip`。
+1. 打开 [Releases](https://github.com/smallh-123/NotHuntGod/releases/latest)，下载最新的 `NotHuntGod-0.4.05.zip`。
 2. 解压到一个固定目录（例如 `D:\Dalamud\NotHuntGod\`），确认 `NotHuntGod.dll` 就在这个目录里。
 3. 游戏内打开 `/xlplugins` → 设置（Settings）→ **开发插件位置 / Dev Plugin Locations**，添加解压目录里的 `NotHuntGod.dll` 完整路径并启用。
 4. 按提示重启游戏或卫月启动器。进入游戏后主窗口首次加载会自动打开；可用 `/nhg` 再次开关。
@@ -50,7 +51,7 @@ https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/pluginmaster.json
 
 仓库的 [`dist/`](dist/) 目录就是完整的可部署目录，里面的 `NotHuntGod.dll` 与方式二的 DLL 相同。把整个 `dist` 文件夹复制到固定位置，再按方式二的第 3、4 步把其中的 `NotHuntGod.dll` 加入开发插件位置即可。
 
-**不要只复制 `NotHuntGod.dll` 单个文件**：同目录的 `NotHuntGod.json`、`NotHuntGod.deps.json`、`Assets/marks/*.webp`、`Data/*.json` 和 `images/icon.png` 都必须保留。v0.4.00 已移除银山雀上报及其运行库，不再需要 `MQTTnet.dll` / `SilverDasher.Weaver.dll`。
+**不要只复制 `NotHuntGod.dll` 单个文件**：同目录的 `NotHuntGod.json`、`NotHuntGod.deps.json`、`Assets/marks/*.webp`、`Data/*.json`（含新增的 `s_spawn_points.json` / `ss_spawn_points.json`）和 `images/icon.png` 都必须保留。v0.4.00 起已移除银山雀上报及其运行库，不再需要 `MQTTnet.dll` / `SilverDasher.Weaver.dll`。
 
 ### 依赖
 
@@ -58,7 +59,7 @@ https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/pluginmaster.json
 - **Omni Toolbox（必需）**：实时狩猎播报的数据源，通过其本地 IPC 读取；未安装 / 未启用时实时列表会等待 OmniToolbox IPC。请自行安装并启用。
 - **Lifestream**：左键传送联动需要。
 - **Divination.AetheryteLinkInChat**（可选）：按最新坐标选择最近以太之晶。
-- **Navex**（可选）：开启「寻路到附近（Navex 联动）」后，到达目标服务器 / 区域时自动寻路到安全点位。
+- **Navex**（可选）：开启「寻路到附近（Navex 联动）」后，到达目标服务器 / 区域时按刷新点库固定点位 B 或附近安全点位 A 自动寻路，再做 XYZ 小偏移微调。
 
 设置「关于」页可以查看这些前置插件的安装 / 启用状态与版本。
 
@@ -74,7 +75,7 @@ https://raw.githubusercontent.com/smallh-123/NotHuntGod/main/pluginmaster.json
 
 ## 数据来源与隐私
 
-- v0.4.00 的实时狩猎数据来自本机 **OmniToolbox 狩猎播报的本地 IPC**：`OmniToolbox.Hunt.GetSnapshot` 读取共享快照，`OmniToolbox.Hunt.Updated` / `OmniToolbox.Hunt.Event` 接收实时事件；每 10 秒补读一次本地快照作为兜底。
+- v0.4.05 的实时狩猎数据来自本机 **OmniToolbox 狩猎播报的本地 IPC**：`OmniToolbox.Hunt.GetSnapshot` 读取共享快照，`OmniToolbox.Hunt.Updated` / `OmniToolbox.Hunt.Event` 接收实时事件；每 10 秒补读一次本地快照作为兜底。
 - **本插件不再请求 `nest.garlandtools.cn` 等 HTTP API**，也**已删除银山雀上报功能及相关依赖**；读取数据不需要账号或 Cookie，插件本身不上传数据。
 - 数据来源与共享由 OmniToolbox 负责；请自行安装、启用并遵守其使用说明。
 - 平台只提供位置、HP 百分比与时间戳；不提供排队时间、ETA、剩余击杀时间或在场人数，插件不会编造这些数字。
@@ -111,7 +112,7 @@ dotnet run --project plugin/tests/LoadHarness -c Release -- plugin/NotHuntGod/bi
 | [`pluginmaster.json`](pluginmaster.json) | 卫月 / Dalamud 自定义插件仓库索引 |
 | [`plugin/NotHuntGod/`](plugin/NotHuntGod/) | Dalamud 插件源码（C#） |
 | [`plugin/tests/`](plugin/tests/) | Preflight 纯 Core 预检、LoadHarness 游戏外加载测试 |
-| [`dist/`](dist/) | 可直接导入卫月的 v0.4.00 构建产物与[安装说明](dist/安装说明.txt) |
+| [`dist/`](dist/) | 可直接导入卫月的 v0.4.05 构建产物与[安装说明](dist/安装说明.txt) |
 | [`mockup/`](mockup/) | 单文件 HTML 交互原型（演示数据，可直接用浏览器打开） |
 | [`icon/`](icon/) | 原创看板娘「小猎」图标的 PNG / SVG 源文件 |
 | [`设计方案_v0.1.md`](设计方案_v0.1.md) | 早期设计稿与路线图（历史文档） |
@@ -120,7 +121,7 @@ dotnet run --project plugin/tests/LoadHarness -c Release -- plugin/NotHuntGod/bi
 
 ## 已知限制
 
-- 游戏外编译、预检与加载 Harness 已通过；真实游戏角色中的 OmniToolbox IPC、Navex 自动寻路、Lifestream 传送、一键退队与默认地图链接仍需以实机为准。
+- 游戏外编译、预检与加载 Harness 已通过；真实游戏角色中的 OmniToolbox IPC、Navex 固定点位 / 自动寻路、Lifestream 传送、一键退队与地图链接仍需以实机为准。
 - 尚未实现：自建中继、小队 / 喊话等公共频道发言、地图标点、手动拖拽排序、A / B 独立详情、多语言等。
 - 怪物外形图来自 FFXIV Console Games Wiki，版权归 Square Enix 及原上传者所有，详见 [`开发记录.md`](开发记录.md) 的来源表与说明；公开发行前请确认素材使用许可，必要时替换为自截或已授权素材。
 

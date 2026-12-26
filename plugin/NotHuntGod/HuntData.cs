@@ -219,6 +219,7 @@ public sealed class HuntController
             WorldX = sighting.WorldX,
             WorldY = sighting.WorldY,
             WorldZ = sighting.WorldZ,
+            Rank = sighting.Rank,
         };
     }
 

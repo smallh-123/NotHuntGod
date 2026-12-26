@@ -16,6 +16,15 @@ public sealed class HuntAchievement
     [JsonPropertyName("type")] public int Type { get; set; }
 }
 
+/// <summary>Last-known achievement state, kept across a plugin reload / zone transition.</summary>
+public sealed class HuntAchievementCacheEntry
+{
+    public uint Id { get; set; }
+    public uint Current { get; set; }
+    public uint Max { get; set; }
+    public bool Completed { get; set; }
+}
+
 /// <summary>
 /// Reads the local Hunt-achievement catalog (67 rows from the "怪物狩猎" achievement category) and
 /// observes completion/progress through the game's own achievement state. Progress requests are
@@ -37,12 +46,16 @@ public sealed class HuntAchievementService
     private bool errorLogged;
     private bool killRefreshQueued;
     private DateTime killRefreshAt = DateTime.MinValue;
+    private bool attemptedHadTimeout;
+    private bool cacheDirty;
+    private DateTime nextCacheSaveAt = DateTime.MinValue;
 
     public HuntAchievementService(string dataPath, Configuration config, IPluginLog log)
     {
         this.config = config;
         this.log = log;
         this.config.FavoriteAchievements ??= [];
+        this.config.HuntAchievementCache ??= [];
         try
         {
             var json = File.ReadAllText(dataPath, System.Text.Encoding.UTF8);
@@ -53,6 +66,15 @@ public sealed class HuntAchievementService
         catch (Exception ex)
         {
             this.log.Warning(ex, "[我不是猎神] 读取本地成就目录失败：{Path}", dataPath);
+        }
+
+        // Show last-known numbers immediately after a reload or zoning while the game
+        // answers the fresh progress queries. The next successful reads overwrite them.
+        foreach (var entry in this.config.HuntAchievementCache)
+        {
+            if (entry.Id == 0 || !this.all.Any(a => a.Id == entry.Id)) continue;
+            if (entry.Completed) this.completed[entry.Id] = true;
+            if (entry.Max > 0) this.progress[entry.Id] = (entry.Current, entry.Max);
         }
     }
 
@@ -115,13 +137,13 @@ public sealed class HuntAchievementService
         if (this.IsCompleted(a.Id)) return $"{a.Name} 已完成";
         if (this.TryGetProgress(a.Id, out var current, out var max) && max > 0)
             return $"{a.Name} {current}/{max}";
-        return $"{a.Name} 未完成";
+        return this.WasAttempted(a.Id) ? $"{a.Name} 未完成" : $"{a.Name} 读取中";
     }
 
     public void RequestProgressRefresh()
     {
         this.attempted.Clear();
-        this.progress.Clear();
+        this.attemptedHadTimeout = false;
         this.pendingId = null;
         this.nextRequestAt = DateTime.UtcNow;
         this.killRefreshQueued = false;
@@ -192,9 +214,20 @@ public sealed class HuntAchievementService
             }
 
             var bits = ptr->CompletedAchievementsBitArray;
-            this.CompletionLoaded = true;
+            var completionChanged = false;
             foreach (var a in this.all)
-                this.completed[a.Id] = bits[(int)a.Id];
+            {
+                var nowCompleted = bits[(int)a.Id];
+                if (!this.completed.TryGetValue(a.Id, out var oldCompleted) || oldCompleted != nowCompleted)
+                {
+                    this.completed[a.Id] = nowCompleted;
+                    completionChanged = true;
+                }
+            }
+            if (completionChanged) this.cacheDirty = true;
+            if (!this.CompletionLoaded)
+                this.log.Information("[我不是猎神] 成就列表已加载，开始核对成就进度（显示缓存 {Count} 项）", this.progress.Count);
+            this.CompletionLoaded = true;
 
             var now = DateTime.UtcNow;
             if (this.killRefreshQueued && this.pendingId is null && now >= this.killRefreshAt)
@@ -208,12 +241,20 @@ public sealed class HuntAchievementService
                 if (ptr->ProgressAchievementId == id &&
                     ptr->ProgressRequestState == GameAchievement.AchievementState.Loaded)
                 {
-                    this.progress[id] = (ptr->ProgressCurrent, ptr->ProgressMax);
+                    var progressNow = (ptr->ProgressCurrent, ptr->ProgressMax);
+                    if (!this.progress.TryGetValue(id, out var oldProgress) || oldProgress != progressNow)
+                    {
+                        this.progress[id] = progressNow;
+                        this.cacheDirty = true;
+                    }
                     this.pendingId = null;
                     this.nextRequestAt = now.AddMilliseconds(120);
                 }
                 else if (now - this.pendingSince > TimeSpan.FromSeconds(3))
                 {
+                    this.attemptedHadTimeout = true;
+                    this.log.Debug("[我不是猎神] 成就进度读取超时：{Id}（状态 {State}，当前请求 {Current}）",
+                        id, ptr->ProgressRequestState, ptr->ProgressAchievementId);
                     this.pendingId = null;
                     this.nextRequestAt = now.AddMilliseconds(250);
                 }
@@ -229,7 +270,18 @@ public sealed class HuntAchievementService
                 .ThenBy(a => a.Order)
                 .ThenBy(a => a.Id)
                 .FirstOrDefault();
-            if (next == null) return;
+            if (next == null)
+            {
+                if (this.attemptedHadTimeout)
+                {
+                    // A query can be dropped around zoning / plugin reload. Retry the whole
+                    // set after a short pause instead of leaving those rows as "未完成" forever.
+                    this.attempted.Clear();
+                    this.attemptedHadTimeout = false;
+                    this.nextRequestAt = now.AddSeconds(10);
+                }
+                return;
+            }
             this.attempted.Add(next.Id);
             this.pendingId = next.Id;
             this.pendingSince = now;
@@ -244,13 +296,49 @@ public sealed class HuntAchievementService
             }
             this.CompletionLoaded = false;
         }
+        finally
+        {
+            this.SaveCacheIfDue();
+        }
+    }
+
+    private void SaveCacheIfDue()
+    {
+        if (!this.cacheDirty || DateTime.UtcNow < this.nextCacheSaveAt) return;
+        var entries = new List<HuntAchievementCacheEntry>();
+        foreach (var achievement in this.all)
+        {
+            this.completed.TryGetValue(achievement.Id, out var isCompleted);
+            this.progress.TryGetValue(achievement.Id, out var progress);
+            if (!isCompleted && progress.Max == 0) continue;
+            entries.Add(new HuntAchievementCacheEntry
+            {
+                Id = achievement.Id,
+                Current = progress.Current,
+                Max = progress.Max,
+                Completed = isCompleted,
+            });
+        }
+        this.config.HuntAchievementCache = entries;
+        this.config.Save();
+        this.cacheDirty = false;
+        this.nextCacheSaveAt = DateTime.UtcNow.AddSeconds(2);
+    }
+
+    /// <summary>Persist the latest known progress before the plugin unloads.</summary>
+    public void FlushCache()
+    {
+        if (!this.cacheDirty) return;
+        this.nextCacheSaveAt = DateTime.MinValue;
+        this.SaveCacheIfDue();
     }
 
     private void ResetRuntime()
     {
-        this.completed.Clear();
-        this.progress.Clear();
+        // Keep the completed/progress caches as last-known values across loading screens.
+        // Fresh game state replaces them as soon as the next reads complete.
         this.attempted.Clear();
+        this.attemptedHadTimeout = false;
         this.pendingId = null;
         this.CompletionLoaded = false;
         this.nextRequestAt = DateTime.MinValue;

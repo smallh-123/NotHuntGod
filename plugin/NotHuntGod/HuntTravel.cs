@@ -20,6 +20,7 @@ public readonly record struct HuntTravelTarget(
     public float WorldX { get; init; }
     public float WorldY { get; init; }
     public float WorldZ { get; init; }
+    public string Rank { get; init; } = string.Empty;
     public bool HasWorldPosition => this.WorldX != 0f || this.WorldY != 0f || this.WorldZ != 0f;
     public Vector3 WorldPosition => new(this.WorldX, this.WorldY, this.WorldZ);
 }
@@ -142,6 +143,14 @@ public sealed class HuntTravelService
     public bool HasPending => this.pending.HasValue;
     public bool NavexAvailable => this.navex.IsAvailable;
 
+    /// <summary>
+    /// A cross-world arrival is not actionable until the world name matches AND the
+    /// BetweenAreas loading condition has cleared. The world name can flip early during
+    /// zoning, so checking it alone starts teleport/pathfinding against a half-loaded map.
+    /// </summary>
+    public static bool IsCrossWorldArrivalReady(string currentWorld, string targetWorld, bool betweenAreas) =>
+        !betweenAreas && string.Equals(currentWorld, targetWorld, StringComparison.Ordinal);
+
     public bool TravelTo(string currentWorld, HuntTravelTarget target, out string message)
     {
         this.pending = null;
@@ -197,7 +206,7 @@ public sealed class HuntTravelService
     {
         if (!this.navex.IsEnabled) return;
         if (this.navex.ScheduleAfterTeleport(target))
-            message += "；到达后用 Navex 寻路到距 S 怪 60 米以上的安全点位";
+        message += "；到达后用 Navex 寻路到距 S 怪 40 米以上的安全点位";
         else
             message += "；自动寻路未安排（需启用 Navex，且目击需有 S 怪世界坐标）";
     }
@@ -220,12 +229,18 @@ public sealed class HuntTravelService
                 {
                     if (!Plugin.PlayerState.IsLoaded) return;
                     var currentWorld = Plugin.PlayerState.CurrentWorld.Value.Name.ToString();
-                    if (!string.Equals(currentWorld, target.WorldName, StringComparison.Ordinal)) return;
+                    // The world field can change while the cross-world loading screen is still
+                    // up. Do not start the aetheryte teleport or Navex pathing until zoning has
+                    // actually finished; otherwise Navex would see a half-loaded map and start
+                    // (or fail) too early.
+                    var betweenAreas = Plugin.Condition.Any(ConditionFlag.BetweenAreas, ConditionFlag.BetweenAreas51);
+                    if (!IsCrossWorldArrivalReady(currentWorld, target.WorldName, betweenAreas)) return;
 
                     this.pending = null;
                     if (this.aetheryte.TryTeleport(target, out var message))
                     {
                         this.BeginLabyrinthosFollowUp(target);
+                        this.log.Debug("[我不是猎神] 跨服画面加载完毕，开始最近以太之晶传送");
                         if (this.navex.IsEnabled)
                             this.ArmNavexAfterTeleport(target, ref message);
                         this.log.Information("[我不是猎神] 已跨服到 {World}，{Message}", target.WorldName, message);

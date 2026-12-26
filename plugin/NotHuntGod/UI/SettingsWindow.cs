@@ -16,6 +16,7 @@ public sealed class SettingsWindow : Window
     private string? recruitCommentBuffer;
     private List<PluginRequirementStatus> prerequisiteStatuses = [];
     private DateTime nextPrerequisiteCheckAt = DateTime.MinValue;
+    private string waitPointMessage = string.Empty;
 
     public SettingsWindow(HuntController controller, HuntIcons icons, string pluginDirectory, LiveHuntClient live)
         : base("设置 · 我不是猎神###NotHuntGodSettings")
@@ -54,7 +55,7 @@ public sealed class SettingsWindow : Window
 
     private void DrawCore()
     {
-        ImGui.TextColored(Theme.Gold, "我不是猎神 · 实时快照版 v0.4.00");
+        ImGui.TextColored(Theme.Gold, "我不是猎神 · 实时快照版 v0.4.05");
         ImGui.TextDisabled("逆转时间，重启狩猎");
         ImGui.Separator();
 
@@ -95,9 +96,47 @@ public sealed class SettingsWindow : Window
             config.HuntNavexPathToNearbyEnabled = pathToNearby;
             config.Save();
         }
-        ImGui.TextWrapped("跨服 / 传送完成后，自动请 Navex 寻路到距 S 怪 60 米以上的安全点位。会遍历 S 怪周围 60–150 米内的玩家，找人群密集处，选一名玩家作锚点并沿 XYZ 轴小幅偏移避免重叠；找不到人群时改用普通安全点位。需安装并启用 Navex。");
+        ImGui.TextWrapped("跨服 / 传送完成后：S / SS 目标有对应刷新点的固定点位就走 B，没有则走距 S 怪 40 米以上的附近安全点位 A；A 优先选无人点，候选点有人也先过去，到达后再做一次 XYZ 小幅微调，要求不与其他玩家重叠，且与 S 怪的距离不减小。SS小怪 / A / B 级仍使用 A。需安装并启用 Navex。");
         if (!Plugin.Travel.NavexAvailable)
             ImGui.TextColored(Theme.Amber, "当前未检测到 Navex；开启后也不会发起寻路。");
+
+        ImGui.Spacing();
+        ImGui.TextColored(Theme.GoldSoft, "S / SS 固定等待点位（B）");
+        var anyNearestPoint = false;
+        foreach (var rank in HuntWaitPointService.FixedPointRanks)
+        {
+            var nearest = Plugin.WaitPoints.FindNearestToPlayer(rank, out _, out _);
+            if (nearest is null) continue;
+            anyNearestPoint = true;
+            var saved = config.HuntNavexFixedPoints?.FirstOrDefault(p =>
+                p.TerritoryId == nearest.TerritoryId &&
+                string.Equals(p.SpawnRank ?? "S", nearest.Rank, StringComparison.OrdinalIgnoreCase) &&
+                p.SpawnIndex == nearest.Index);
+            ImGui.PushID("nhg_wait_point_row_" + rank);
+            ImGui.TextUnformatted($"{HuntWaitPointService.RankLabel(rank)} 最近刷新点：{nearest.TerritoryName} #{nearest.Index + 1}" +
+                                  FormattableString.Invariant($"（地图 {nearest.MapPosition.X:0.0}, {nearest.MapPosition.Y:0.0}）"));
+            if (ImGui.Button("一键录入当前位置##nhg_wait_point_save"))
+                Plugin.WaitPoints.TryRecordCurrent(rank, out this.waitPointMessage);
+            ImGui.SameLine();
+            if (ImGui.Button("清除该点固定点位##nhg_wait_point_clear"))
+                Plugin.WaitPoints.TryClearCurrentNearest(rank, out this.waitPointMessage);
+            ImGui.TextDisabled(saved is null
+                ? "该刷新点尚未设置固定点位：使用 A。"
+                : FormattableString.Invariant($"已设置固定点位 B（地图 {saved.MapX:0.0}, {saved.MapY:0.0}）：有 B 时使用 B。"));
+            ImGui.PopID();
+        }
+        if (!anyNearestPoint)
+            ImGui.TextDisabled("当前位置不在 S / SS 刷新点库覆盖的野外地图，无法录入固定点位。");
+        if (!string.IsNullOrEmpty(this.waitPointMessage))
+            ImGui.TextWrapped(this.waitPointMessage);
+
+        var ignoreFixedPoints = config.HuntNavexIgnoreFixedPoints;
+        if (ImGui.Checkbox("无视所有固定点位，只执行 A 附近安全点位##nhg_navex_ignore_fixed", ref ignoreFixedPoints))
+        {
+            config.HuntNavexIgnoreFixedPoints = ignoreFixedPoints;
+            config.Save();
+        }
+        ImGui.TextDisabled($"S / SS 刷新点库：{Plugin.SpawnPointLibrary.TerritoryCount} 张野外地图 · {Plugin.SpawnPointLibrary.PointCount} 个刷新点 · 已录入固定点位 {Plugin.WaitPoints.SavedCount} 个。");
 
         ImGui.Spacing();
         ImGui.Separator();

@@ -75,6 +75,7 @@ public sealed class MainWindow : Window
         try
         {
             this.DrawCore();
+            this.DrawAchievementGreeting();
         }
         catch (Exception ex)
         {
@@ -160,6 +161,16 @@ public sealed class MainWindow : Window
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip("立刻退出当前队伍（不会解散队伍）。队长正在招募时会先结束招募再退队。");
         }
+        ImGui.SameLine();
+        if (ImGui.Button("设为固定点位##nhg_main_set_wait_point"))
+        {
+            Plugin.WaitPoints.TryRecordNearby(this.controller.AllLiveSightings, this.controller.CurrentWorldId,
+                out var waitPointMessage);
+            this.SetMessage(waitPointMessage);
+            Plugin.ChatGui.Print("[我不是猎神] " + waitPointMessage);
+        }
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("当附近有存活的 S / SS 时，把当前位置记录为离你最近的对应刷新点的固定等待点位。SS小怪、A、B 级不使用点位库。");
         ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX() + 16f, ImGui.GetWindowWidth() - 585f));
         if (ImGui.Button("出现提示"))
             ImGui.OpenPopup("##nhg_alerts");
@@ -364,7 +375,7 @@ public sealed class MainWindow : Window
 
         var rows = this.BuildFilteredLiveRows();
         ImGui.SameLine();
-        ImGui.TextDisabled($"显示 {rows.Count} / {all.Count} 条 · 按最后上报时间从新到旧 · 左键=默语坐标+最近以太之晶，右键=详情");
+        ImGui.TextDisabled($"显示 {rows.Count} / {all.Count} 条 · 按最后上报时间从新到旧 · 左键=最近以太之晶，右键=默语坐标，Shift+右键=详情");
         ImGui.Spacing();
         this.DrawLiveTable(rows);
     }
@@ -496,10 +507,20 @@ public sealed class MainWindow : Window
                 Theme.U32(reach is null ? Theme.Muted : Theme.ReachColor(reach.Kind)),
                 FitText(reach?.Label ?? "存活", width * weights[7] - 16f));
 
+            var travelTarget = this.controller.TravelTarget(s);
             if (clicked)
-                this.LeftClickHunt(s.Rank, target, s.Progress, this.controller.TravelTarget(s));
-            if (rightClicked && hunt is not null)
-                this.OpenSDetail(hunt);
+                this.LeftClickTravel(travelTarget);
+            if (rightClicked)
+            {
+                if (ImGui.GetIO().KeyShift)
+                {
+                    if (hunt is not null) this.OpenSDetail(hunt);
+                }
+                else
+                {
+                    this.EchoSighting(s.Rank, target, s.Progress, travelTarget);
+                }
+            }
 
             if (hovered)
             {
@@ -507,7 +528,8 @@ public sealed class MainWindow : Window
                           $"X:{s.X:0.0} Y:{s.Y:0.0} · HP {s.Progress}% · 最后上报 {FmtReportAge(s.LastUpdated)}\n";
                 if (reach is not null)
                     tip += $"{reach.Label}：{reach.Reason}\n";
-                tip += "左键：默语坐标链接 + 最近以太之晶传送 · " + (hunt is not null ? "右键：打开 S怪图鉴详情" : "右键：该等阶暂无独立详情");
+                tip += "左键：最近以太之晶传送 · 右键：默语坐标链接" +
+                       (hunt is not null ? " · Shift+右键：打开 S怪图鉴详情" : string.Empty);
                 ImGui.SetTooltip(tip);
             }
             ImGui.PopID();
@@ -540,9 +562,8 @@ public sealed class MainWindow : Window
         this.SetMessage("已输出默语：" + Plugin.FormatEchoHunt(rank, name, hpPercent, target.TerritoryName, target.WorldName));
     }
 
-    private void LeftClickHunt(string rank, string name, int hpPercent, HuntTravelTarget target)
+    private void LeftClickTravel(HuntTravelTarget target)
     {
-        this.EchoSighting(rank, name, hpPercent, target);
         this.RequestTravel(target);
     }
 
@@ -645,7 +666,7 @@ public sealed class MainWindow : Window
     {
         ImGui.Spacing();
         ImGui.TextColored(Theme.GoldSoft, "同一张图鉴 · 这一页还没装样本");
-        ImGui.TextWrapped("本地 v0.4.00 的 S怪图鉴只装载了 47 只 S 级；SS / SS 小怪按 S 类显示。左键同时输出默语并请 Lifestream 经以太之晶传送。");
+        ImGui.TextWrapped("本地 v0.4.05 的 S怪图鉴只装载了 47 只 S 级；SS / SS 小怪按 S 类显示。左键请 Lifestream 经以太之晶传送，右键输出默语坐标链接，Shift+右键打开详情。");
         if (ImGui.Button("回到 S 级"))
             this.controller.Tab = "S";
     }
@@ -757,7 +778,7 @@ public sealed class MainWindow : Window
     private string GroupSubtitle(ReachGroup group, List<HuntEntry> list, ViewSnapshot vm, bool collapsed)
     {
         if (group == ReachGroup.Ready)
-            return "左键默语坐标+最近以太之晶 / 右键详情";
+            return "左键最近以太之晶 / 右键默语坐标 · Shift+右键详情";
         if (group == ReachGroup.Wait)
             return string.Join(" / ", list.Select(h => vm.Reach[h.Id].EtaText).Distinct());
         if (group == ReachGroup.Blocked)
@@ -790,21 +811,25 @@ public sealed class MainWindow : Window
             var clicked = ImGui.InvisibleButton("##tile", new Vector2(tileWidth, tileHeight));
             var hovered = ImGui.IsItemHovered();
             var rightClicked = ImGui.IsItemClicked(ImGuiMouseButton.Right);
-            if (clicked && hunt.Active)
-            {
-                var latest = hunt.LiveSightings.OrderByDescending(s => s.LastUpdatedMs).FirstOrDefault() ?? hunt.PrimarySighting;
-                if (latest is not null)
-                    this.LeftClickHunt(hunt.Rank, hunt.Name, latest.Progress, this.controller.TravelTarget(latest));
-            }
+            var latest = hunt.LiveSightings.OrderByDescending(s => s.LastUpdatedMs).FirstOrDefault() ?? hunt.PrimarySighting;
+            if (clicked && hunt.Active && latest is not null)
+                this.LeftClickTravel(this.controller.TravelTarget(latest));
             else if (clicked)
                 this.controller.SelectedId = hunt.Id;
             if (rightClicked)
-                this.controller.SelectedId = hunt.Id;
+            {
+                if (ImGui.GetIO().KeyShift)
+                    this.controller.SelectedId = hunt.Id;
+                else if (hunt.Active && latest is not null)
+                    this.EchoSighting(hunt.Rank, hunt.Name, latest.Progress, this.controller.TravelTarget(latest));
+                else
+                    this.controller.SelectedId = hunt.Id;
+            }
 
             var reach = vm.Reach[hunt.Id];
             this.DrawTile(hunt, reach, pos, tileWidth, tileHeight, art, hovered);
             if (hovered)
-                ImGui.SetTooltip($"{hunt.Name} · {hunt.Zone}\n{reach.Label} — {reach.Reason}\n左键：默语坐标链接 + 最近以太之晶传送（仅存活时） · 右键：打开详情");
+                ImGui.SetTooltip($"{hunt.Name} · {hunt.Zone}\n{reach.Label} — {reach.Reason}\n左键：最近以太之晶传送（仅存活时） · 右键：默语坐标链接 · Shift+右键：打开详情");
             ImGui.PopID();
         }
 
@@ -1121,8 +1146,27 @@ public sealed class MainWindow : Window
                 ? $" · 最近成功 {last.ToLocalTime():HH:mm:ss}"
                 : string.Empty;
             ImGui.TextColored(stateColor, $"● {status.Message}{success}");
-            ImGui.TextDisabled($"Omni 狩猎播报 · {this.controller.CurrentWorld} · {this.controller.CurrentDc} · 左键默语坐标+最近以太之晶 / 右键详情");
+            ImGui.TextDisabled($"Omni 狩猎播报 · {this.controller.CurrentWorld} · {this.controller.CurrentDc} · 左键最近以太之晶 / 右键默语坐标 · Shift+右键详情");
         }
+    }
+
+    private void DrawAchievementGreeting()
+    {
+        // 「金曦S级精英杀手3」completed: bright pink greeting in the main window title bar,
+        // matching the mini-window easter egg.
+        if (!Plugin.Achievements.IsCompleted(3536u)) return;
+        const string greeting = "欢迎《死亡从天而降》大人庇临";
+        var style = ImGui.GetStyle();
+        var pos = ImGui.GetWindowPos();
+        var titleWidth = ImGui.CalcTextSize("我不是猎神").X;
+        var start = new Vector2(pos.X + style.WindowPadding.X + titleWidth + 12f, pos.Y + style.FramePadding.Y);
+        var endX = pos.X + ImGui.GetWindowWidth() - 36f;
+        if (endX - start.X < 24f) return;
+
+        var drawList = ImGui.GetForegroundDrawList();
+        drawList.PushClipRect(start, new Vector2(endX, pos.Y + ImGui.GetFrameHeight()), true);
+        drawList.AddText(start, Theme.U32(Theme.Hex("#FF69B4")), greeting);
+        drawList.PopClipRect();
     }
 
     private void DrawEmptyState(string title, string description, string actionLabel, Action action)

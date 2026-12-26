@@ -331,39 +331,66 @@ Console.WriteLine("ok - Omni Hunt IPC snapshot/event models map to the existing 
           HuntController.XdcFreshSeconds == 300,
         "information-old thresholds are extended to five minutes for same-world and cross-server reports");
 
+    var spawnLibrary = HuntSpawnPointLibrary.Load(
+        Path.Combine(root, "plugin", "NotHuntGod", "Data", "s_spawn_points.json"));
+    Check(spawnLibrary.TerritoryCount == 47 && spawnLibrary.PointCount == 806,
+        "S spawn point library contains 47 open-world maps and 806 S-only spawn points");
+    var knownSpawn = spawnLibrary.FindNearest(134, new System.Numerics.Vector2(13.88f, 13.61f));
+    Check(knownSpawn is { TerritoryName: "中拉诺西亚", Index: 0 } &&
+          spawnLibrary.GetPoints(137).Count == 25 && spawnLibrary.GetPoints(138).Count == 15,
+        "spawn library nearest-point lookup and per-map point counts use S-only points");
+    var ssLibrary = HuntSpawnPointLibrary.Load(
+        Path.Combine(root, "plugin", "NotHuntGod", "Data", "ss_spawn_points.json"));
+    Check(ssLibrary.TerritoryCount == 18 && ssLibrary.PointCount == 18,
+        "SS spawn point library covers 18 maps / 18 SS spawn points");
+    var allSpawnPoints = HuntSpawnPointLibrary.Combine(spawnLibrary, ssLibrary);
+    Check(allSpawnPoints.TerritoryCount == 47 && allSpawnPoints.PointCount == 824 &&
+          allSpawnPoints.FindNearest(817, new System.Numerics.Vector2(24.5f, 37f), "SS") is
+              { Rank: "SS", TerritoryName: "拉凯提卡大森林" } &&
+          allSpawnPoints.GetPoints(817, "SSMinion").Count == 0 &&
+          HuntWaitPointService.IsFixedPointRank("SS") && !HuntWaitPointService.IsFixedPointRank("SSMinion") &&
+          allSpawnPoints.GetPoints(817, "S").Count == 15,
+        "combined library keeps S and SS sets separate; SS-minion and A/B are not fixed-point ranks");
+
     var sPoint = new System.Numerics.Vector3(100f, 10f, 100f);
-    var nearbyPlayers = new List<System.Numerics.Vector3>
-    {
-        new(130f, 10f, 100f), // inside 60 m: never a target or anchor
-        new(160f, 10f, 100f), // dense crowd: four players within 8 m
-        new(161f, 10f, 100f),
-        new(161f, 10f, 101f),
-        new(162f, 10f, 99f),
-        new(200f, 10f, 100f), // lone player
-        new(300f, 10f, 100f), // outside the 150 m crowd scan
-    };
-    var anchor = HuntNavexPositioning.FindDenseAnchor(sPoint, nearbyPlayers);
-    Check(anchor is { } anchorPoint &&
-          System.Numerics.Vector3.Distance(anchorPoint, sPoint) >= 60f &&
-          new[] { 160f, 161f, 162f }.Any(x => MathF.Abs(anchorPoint.X - x) <= 1f),
-        "Navex crowd search ignores players within 60 m and picks an anchor from the densest nearby group");
-
-    var crowdSpot = HuntNavexPositioning.ChooseCrowdSpot(sPoint, nearbyPlayers, p => p, out var crowdDetail);
-    Check(crowdSpot is { } crowdVector &&
-          System.Numerics.Vector3.Distance(crowdVector, sPoint) >= 60f &&
-          nearbyPlayers.All(p => System.Numerics.Vector3.Distance(crowdVector, p) >= 1f) &&
-          crowdDetail.Contains("XYZ"),
-        "crowd landing point is at least 60 m from the S-rank and XYZ-offset away from other players");
-
-    var noCrowd = Array.Empty<System.Numerics.Vector3>();
+    var noPlayers = Array.Empty<System.Numerics.Vector3>();
     var simpleSpot = HuntNavexPositioning.ChooseSimpleSafeSpot(sPoint,
-        new System.Numerics.Vector3(110f, 10f, 100f), noCrowd, p => p);
-    Check(simpleSpot is { } simpleVector && System.Numerics.Vector3.Distance(simpleVector, sPoint) >= 60f,
-        "plain Navex nearby target falls back to a safe point at least 60 m from the S-rank");
-    Check(!HuntNavexPositioning.IsValidLandingPoint(sPoint + new System.Numerics.Vector3(59.9f, 0f, 0f),
-            sPoint, noCrowd),
-        "Navex safety policy rejects landing points closer than 60 m to the S-rank");
+        new System.Numerics.Vector3(110f, 10f, 100f), noPlayers, p => p);
+    Check(simpleSpot is { } simpleVector && System.Numerics.Vector3.Distance(simpleVector, sPoint) >= 40f,
+        "A nearby safe point is at least 40 m from the S-rank");
+    Check(!HuntNavexPositioning.IsValidLandingPoint(sPoint + new System.Numerics.Vector3(39.9f, 0f, 0f),
+            sPoint, noPlayers),
+        "Navex safety policy rejects landing points closer than 40 m to the S-rank");
+    var occupiedSpot = sPoint + new System.Numerics.Vector3(65f, 0f, 0f);
+    var crowdedSpot = HuntNavexPositioning.ChooseSimpleSafeSpot(sPoint,
+        new System.Numerics.Vector3(110f, 10f, 100f), new[] { occupiedSpot }, _ => occupiedSpot);
+    Check(crowdedSpot is { } crowdedVector &&
+          System.Numerics.Vector3.Distance(crowdedVector, sPoint) >= 40f &&
+          System.Numerics.Vector3.Distance(crowdedVector, occupiedSpot) < 0.01f,
+        "A falls back to the roomiest >= 40 m point even when all candidates are crowded, leaving player clearance to the post-arrival micro-adjust");
+
+    var basePoint = sPoint + new System.Numerics.Vector3(0f, 0f, 65f);
+    var microSpot = HuntNavexPositioning.ChooseMicroAdjustedSpot(basePoint, basePoint, sPoint, noPlayers,
+        p => p, out var microDetail);
+    Check(microSpot is { } microVector &&
+          System.Numerics.Vector3.Distance(microVector, basePoint) > 0.2f &&
+          System.Numerics.Vector3.Distance(microVector, sPoint) >=
+          System.Numerics.Vector3.Distance(basePoint, sPoint) &&
+          microDetail.Contains("XYZ"),
+        "A/B arrival gets a small XYZ micro-adjust that does not reduce distance from S");
+    Check(HuntNavexPositioning.ChooseMicroAdjustedSpot(basePoint, basePoint, sPoint,
+            new[] { basePoint }, _ => basePoint, out _) is null,
+        "XYZ micro-adjust rejects a point that overlaps another player");
+    Check(HuntNavexPositioning.ChooseMicroAdjustedSpot(basePoint, basePoint, sPoint,
+            noPlayers, _ => sPoint, out _) is null,
+        "XYZ micro-adjust rejects a ground snap that would move closer to S");
 }
-Console.WriteLine("ok - Navex safe positioning keeps a 60 m S-rank clearance and avoids player overlap");
+Console.WriteLine("ok - A/B setup plus constrained XYZ micro-adjust geometry passes");
+
+Check(!HuntTravelService.IsCrossWorldArrivalReady("红玉海", "红玉海", true) &&
+      !HuntTravelService.IsCrossWorldArrivalReady("神意之地", "红玉海", false) &&
+      HuntTravelService.IsCrossWorldArrivalReady("红玉海", "红玉海", false),
+    "cross-world arrival waits for the BetweenAreas loading screen to finish before teleport/pathfinding");
+Console.WriteLine("ok - post-cross-world navigation is gated on loading-screen completion");
 
 Console.WriteLine("PREFLIGHT OK");
